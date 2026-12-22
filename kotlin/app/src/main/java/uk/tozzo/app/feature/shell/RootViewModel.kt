@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.tozzo.app.core.session.Binding
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.core.session.ProfileRefresher
 import uk.tozzo.app.core.session.SessionEvent
 import uk.tozzo.app.core.session.SessionEvents
 import uk.tozzo.app.core.session.TokenStore
@@ -58,6 +59,7 @@ class RootViewModel
         private val syncController: SyncController,
         private val sessionEvents: SessionEvents,
         private val signOutUseCase: SignOut,
+        private val profile: ProfileRefresher,
     ) : ViewModel() {
         private val _state = MutableStateFlow<RootState>(RootState.Loading)
         val state: StateFlow<RootState> = _state.asStateFlow()
@@ -121,8 +123,20 @@ class RootViewModel
             val started = ++transition
             viewModelScope.launch {
                 val next = nextState()
-                if (started == transition) moveTo(next)
+                if (started != transition) return@launch
+                moveTo(next)
+                if (next is RootState.Ready) refreshProfile(next)
             }
+        }
+
+        /**
+         * The role, plan and modules change on the web. The app opens on the stored ones (no network
+         * wait) and follows the server when it answers; offline it keeps them.
+         */
+        private suspend fun refreshProfile(shown: RootState.Ready) {
+            val started = transition
+            val binding = profile.refreshBindingFromServer().getOrNull() ?: return
+            if (started == transition && binding != shown.binding) moveTo(readyOrBlocked(binding))
         }
 
         @Suppress("ReturnCount")

@@ -72,6 +72,11 @@ interface SignOutService {
     suspend fun signOutKeepingData()
 }
 
+/** Re-reads who the bound user is (a seam for tests). */
+fun interface ProfileRefresher {
+    suspend fun refreshBindingFromServer(): Result<Binding>
+}
+
 /** Signs in, binds this device to one user and keeps that binding across sign-outs. */
 @Singleton
 class SessionRepository
@@ -86,7 +91,8 @@ class SessionRepository
         private val deviceInfo: DeviceInfoSource,
         private val localData: LocalDataGate,
     ) : LoginService,
-        SignOutService {
+        SignOutService,
+        ProfileRefresher {
         @Suppress("ReturnCount")
         override suspend fun login(
             email: String,
@@ -118,7 +124,7 @@ class SessionRepository
 
         /** Re-reads `/v1/me` and rebuilds the binding (same user and establishment). */
         @Suppress("TooGenericExceptionCaught")
-        suspend fun refreshBindingFromServer(): Result<Binding> =
+        override suspend fun refreshBindingFromServer(): Result<Binding> =
             try {
                 val bound = deviceBinding.current.value ?: error("No binding")
                 val me = authApi.me()

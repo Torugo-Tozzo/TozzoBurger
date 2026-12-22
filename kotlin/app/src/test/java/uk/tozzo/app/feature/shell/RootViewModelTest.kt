@@ -16,7 +16,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import uk.tozzo.app.core.session.Binding
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.core.session.ProfileRefresher
 import uk.tozzo.app.core.session.SessionEvent
 import uk.tozzo.app.core.session.SessionEvents
 import uk.tozzo.app.core.session.TokenStore
@@ -34,6 +36,7 @@ import uk.tozzo.app.testing.FakeLocalDatabase
 import uk.tozzo.app.testing.FakeSignOutService
 import uk.tozzo.app.testing.MemoryStore
 import uk.tozzo.app.testing.foodOwnerBinding
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootViewModelTest {
@@ -52,9 +55,13 @@ class RootViewModelTest {
 
     private val signOutService = FakeSignOutService()
 
+    /** What `/v1/me` answers; a failure is being offline. */
+    private var serverProfile: Result<Binding> = Result.failure(IOException("offline"))
+    private val profile = ProfileRefresher { serverProfile }
+
     private fun TestScope.viewModel(): RootViewModel {
         val sync = SyncController(db, connectivity, binding, backgroundScope)
-        return RootViewModel(binding, tokens, sync, events, SignOut(signOutService, sync))
+        return RootViewModel(binding, tokens, sync, events, SignOut(signOutService, sync), profile)
     }
 
     private suspend fun signedIn(hasSynced: Boolean?) {
@@ -103,6 +110,15 @@ class RootViewModelTest {
             assertEquals(RootState.Loading, vm.state.value)
             db.status.value = LocalSyncStatus(false, false, false, true)
             assertEquals(RootState.Ready(foodOwnerBinding(), AppDestination.SELL), vm.state.value)
+        }
+
+    @Test
+    fun aRoleChangedOnTheServerReachesTheShell() =
+        runTest(UnconfinedTestDispatcher()) {
+            signedIn(hasSynced = true)
+            val promoted = foodOwnerBinding().copy(role = Role.MANAGER)
+            serverProfile = Result.success(promoted)
+            assertEquals(RootState.Ready(promoted, AppDestination.SELL), viewModel().state.value)
         }
 
     @Test
@@ -302,7 +318,7 @@ class RootViewModelTest {
             signedIn(hasSynced = true)
             val controller = SyncController(db, connectivity, binding, backgroundScope)
             db.statusFailure = IllegalStateException("cannot open")
-            val vm = RootViewModel(binding, tokens, controller, events, SignOut(signOutService, controller))
+            val vm = RootViewModel(binding, tokens, controller, events, SignOut(signOutService, controller), profile)
             assertEquals(RootState.FirstSync, vm.state.value)
         }
 

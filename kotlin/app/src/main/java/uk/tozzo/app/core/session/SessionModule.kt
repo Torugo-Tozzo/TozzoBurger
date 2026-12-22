@@ -13,4 +13,7 @@ abstract class SessionModule {
 
     @Binds
     abstract fun signOutService(impl: SessionRepository): SignOutService
+
+    @Binds
+    abstract fun profileRefresher(impl: SessionRepository): ProfileRefresher
 }
