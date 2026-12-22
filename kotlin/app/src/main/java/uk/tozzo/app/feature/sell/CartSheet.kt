@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +29,7 @@ import uk.tozzo.app.core.data.CartLine
 import uk.tozzo.app.domain.PaymentMethod
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
+import uk.tozzo.app.ui.components.LabeledCheckbox
 import uk.tozzo.app.ui.components.MoneyText
 import uk.tozzo.app.ui.components.PaymentMethodSelector
 import uk.tozzo.app.ui.components.TozzoButton
@@ -178,10 +178,7 @@ private fun DeliveryFields(
     state: CartSheetState,
     actions: CartSheetActions,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(state.isDelivery, actions.onDelivery)
-        Text(stringResource(R.string.cart_delivery))
-    }
+    LabeledCheckbox(stringResource(R.string.cart_delivery), state.isDelivery, actions.onDelivery)
     if (state.isDelivery) {
         TozzoTextField(
             state.address,
