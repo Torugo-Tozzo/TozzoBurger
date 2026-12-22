@@ -99,6 +99,8 @@ val localSchema: Schema =
             Table(
                 "services",
                 listOf(Column.text("name"), Column.text("description"), Column.text("reference_price")),
+                // So the rejection of a delete can still name the service.
+                trackPreviousValues = TrackPreviousValuesOptions(columnFilter = listOf("name")),
             ),
             Table("print_logs", listOf(Column.text("device_id"), Column.text("printed_at"))),
             Table("users", listOf(Column.text("name"), Column.text("role"))),

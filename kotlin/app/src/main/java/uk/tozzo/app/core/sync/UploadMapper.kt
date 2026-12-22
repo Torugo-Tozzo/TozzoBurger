@@ -87,6 +87,8 @@ object UploadMapper {
             SALE_ITEMS -> null
             ORDER_ITEMS -> orderItemData(op, values)
             ORDERS -> orderData(op, values)
+            // Saving a service without changing it queues an empty PATCH, which the API refuses.
+            SERVICES if op.op == PATCH && values.isEmpty() -> null
             else ->
                 buildJsonObject {
                     putColumns(op.table, values.filterKeys { it != ITEMS_JSON })

@@ -42,6 +42,11 @@ class ServiceCatalogTest {
         }
 
     @Test
+    fun aSaveWithoutChangesUploadsNothing() {
+        assertNull(UploadMapper.toJson(PendingOp(1, "PATCH", "services", "s1", emptyMap()), "d"))
+    }
+
+    @Test
     fun uploadsThePriceInCentsAndClearsItWithNull() {
         assertEquals(JsonPrimitive(1250L), dataOf(mapOf("reference_price" to "12.50"))["reference_price_cents"])
         assertEquals(JsonNull, dataOf(mapOf("reference_price" to null))["reference_price_cents"])
