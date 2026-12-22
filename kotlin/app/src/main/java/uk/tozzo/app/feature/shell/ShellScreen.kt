@@ -75,6 +75,7 @@ fun ShellScreen(
     settingsContent: @Composable () -> Unit,
     rejectionsContent: @Composable () -> Unit,
     productsContent: (@Composable () -> Unit)? = null,
+    servicesContent: (@Composable () -> Unit)? = null,
     sellContent: (@Composable (onViewSale: (String) -> Unit) -> Unit)? = null,
     ordersContent: (@Composable (onNewOrder: () -> Unit, onEdit: (String) -> Unit) -> Unit)? = null,
     orderEditContent: (@Composable (onExit: () -> Unit) -> Unit)? = null,
@@ -120,6 +121,7 @@ fun ShellScreen(
                 rejectionsContent,
                 ShellSlots(
                     productsContent,
+                    servicesContent,
                     sellContent,
                     ordersContent,
                     orderEditContent,
@@ -205,6 +207,7 @@ private fun DestinationContent(
     when (destination) {
         AppDestination.SETTINGS -> settingsContent()
         AppDestination.PRODUCTS -> slots.products.orPlaceholder(title) { it() }
+        AppDestination.SERVICES -> slots.services.orPlaceholder(title) { it() }
         AppDestination.SELL -> slots.sell.orPlaceholder(title) { it { id -> navController.openSale(id) } }
         AppDestination.ORDERS ->
             slots.orders.orPlaceholder(title) {
@@ -231,6 +234,7 @@ private fun <T> T?.orPlaceholder(
 /** The screens of the modules that exist; a module without one shows the placeholder. */
 private class ShellSlots(
     val products: (@Composable () -> Unit)?,
+    val services: (@Composable () -> Unit)?,
     val sell: (@Composable (onViewSale: (String) -> Unit) -> Unit)?,
     val orders: (@Composable (onNewOrder: () -> Unit, onEdit: (String) -> Unit) -> Unit)?,
     val orderEdit: (@Composable (onExit: () -> Unit) -> Unit)?,

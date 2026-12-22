@@ -71,6 +71,16 @@ private val MESSAGES: Map<String, Int> =
             "PRODUCT_NAME_REQUIRED",
             "PRODUCT_TYPE_DESCRIPTION_REQUIRED",
         )
+        // Services
+        codes(R.string.rejection_service_not_found, "SERVICE_NOT_FOUND")
+        codes(R.string.rejection_service_in_use, "SERVICE_IN_USE")
+        codes(
+            R.string.rejection_service_invalid,
+            "SERVICE_NAME_REQUIRED",
+            "SERVICE_PRICE_INVALID",
+            "SERVICE_ID_CONFLICT",
+            "SERVICE_UPDATE_EMPTY",
+        )
         // Plan
         codes(R.string.rejection_plan_limit, "ORDER_LIMIT_REACHED", "PRODUCT_LIMIT_REACHED", "PLAN_UPGRADE_REQUIRED")
         codes(R.string.rejection_payment_required, "PAYMENT_REQUIRED")
@@ -96,6 +106,7 @@ fun tableLabel(table: String): Int? =
         "sale_items" -> R.string.sync_table_sale_items
         "products" -> R.string.sync_table_products
         "product_types" -> R.string.sync_table_product_types
+        "services" -> R.string.sync_table_services
         "print_logs" -> R.string.sync_table_print_logs
         "users" -> R.string.sync_table_users
         else -> null

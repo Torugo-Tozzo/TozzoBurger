@@ -307,4 +307,15 @@
         <item quantity="one">%1$d unidad</item>
         <item quantity="other">%1$d unidades</item>
     </plurals>
+<string name="services_search">Buscar servicios...</string>
+<string name="services_new">Nuevo servicio</string>
+<string name="services_empty">No se encontraron servicios.</string>
+<string name="services_add_title">Agregar servicio</string>
+<string name="services_edit_title">Editar servicio</string>
+<string name="services_delete_confirm">¿Seguro que quieres eliminar este servicio?</string>
+<string name="services_field_price">Precio de referencia (opcional)</string>
+<string name="rejection_service_not_found">Este servicio ya no existe.</string>
+<string name="rejection_service_in_use">Este servicio está en uso en una orden de servicio abierta.</string>
+<string name="rejection_service_invalid">Los datos del servicio no son válidos.</string>
+<string name="sync_table_services">Servicio</string>
 </resources>

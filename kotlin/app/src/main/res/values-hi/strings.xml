@@ -305,4 +305,15 @@
         <item quantity="one">%1$d इकाई</item>
         <item quantity="other">%1$d इकाइयाँ</item>
     </plurals>
+<string name="services_search">सेवाएँ खोजें...</string>
+<string name="services_new">नई सेवा</string>
+<string name="services_empty">कोई सेवा नहीं मिली।</string>
+<string name="services_add_title">सेवा जोड़ें</string>
+<string name="services_edit_title">सेवा संपादित करें</string>
+<string name="services_delete_confirm">क्या आप वाकई इस सेवा को हटाना चाहते हैं?</string>
+<string name="services_field_price">संदर्भ मूल्य (वैकल्पिक)</string>
+<string name="rejection_service_not_found">यह सेवा अब मौजूद नहीं है।</string>
+<string name="rejection_service_in_use">यह सेवा एक खुले सेवा ऑर्डर में उपयोग हो रही है।</string>
+<string name="rejection_service_invalid">सेवा का डेटा अमान्य है।</string>
+<string name="sync_table_services">सेवा</string>
 </resources>

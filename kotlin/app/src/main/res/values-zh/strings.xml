@@ -303,4 +303,15 @@
         <item quantity="one">%1$d 件</item>
         <item quantity="other">%1$d 件</item>
     </plurals>
+<string name="services_search">搜索服务…</string>
+<string name="services_new">新建服务</string>
+<string name="services_empty">未找到服务。</string>
+<string name="services_add_title">添加服务</string>
+<string name="services_edit_title">编辑服务</string>
+<string name="services_delete_confirm">确定要删除此服务吗？</string>
+<string name="services_field_price">参考价格（可选）</string>
+<string name="rejection_service_not_found">该服务已不存在。</string>
+<string name="rejection_service_in_use">该服务正在被未完成的工单使用。</string>
+<string name="rejection_service_invalid">服务数据无效。</string>
+<string name="sync_table_services">服务</string>
 </resources>

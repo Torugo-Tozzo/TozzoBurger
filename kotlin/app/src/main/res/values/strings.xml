@@ -305,4 +305,15 @@
         <item quantity="one">%1$d unit</item>
         <item quantity="other">%1$d units</item>
     </plurals>
+<string name="services_search">Search services...</string>
+<string name="services_new">New service</string>
+<string name="services_empty">No services found.</string>
+<string name="services_add_title">Add service</string>
+<string name="services_edit_title">Edit service</string>
+<string name="services_delete_confirm">Are you sure you want to delete this service?</string>
+<string name="services_field_price">Reference price (optional)</string>
+<string name="rejection_service_not_found">This service no longer exists.</string>
+<string name="rejection_service_in_use">This service is used by an open service order.</string>
+<string name="rejection_service_invalid">The service data is invalid.</string>
+<string name="sync_table_services">Service</string>
 </resources>

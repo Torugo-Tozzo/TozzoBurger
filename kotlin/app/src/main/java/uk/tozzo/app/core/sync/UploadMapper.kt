@@ -34,6 +34,9 @@ object UploadMapper {
     private const val PRODUCTS = "products"
     private const val PRICE = "price"
     private const val PRICE_CENTS = "price_cents"
+    private const val SERVICES = "services"
+    private const val REFERENCE_PRICE = "reference_price"
+    private const val REFERENCE_PRICE_CENTS = "reference_price_cents"
     private const val SALES = "sales"
     private const val SALE_ITEMS = "sale_items"
     private const val ORDERS = "orders"
@@ -147,19 +150,16 @@ object UploadMapper {
         values: Map<String, Any?>,
     ) {
         for ((key, value) in values) {
-            if (table == PRODUCTS && key == PRICE) {
+            when {
                 // The database holds decimal text; the API takes integer cents.
-                put(PRICE_CENTS, JsonPrimitive(value.toCents()))
-                continue
+                table == PRODUCTS && key == PRICE -> put(PRICE_CENTS, JsonPrimitive(value.toCents()))
+                // Optional, unlike a product price: null clears it.
+                table == SERVICES && key == REFERENCE_PRICE ->
+                    put(REFERENCE_PRICE_CENTS, value?.let { JsonPrimitive(it.toCents()) } ?: JsonNull)
+                key.startsWith(BOOLEAN_PREFIX) -> put(key, value.toBoolean(key))
+                key in TIMESTAMPS -> put(key, value.toRfc3339(key))
+                else -> put(key, value.toJson())
             }
-            put(
-                key,
-                when {
-                    key.startsWith(BOOLEAN_PREFIX) -> value.toBoolean(key)
-                    key in TIMESTAMPS -> value.toRfc3339(key)
-                    else -> value.toJson()
-                },
-            )
         }
     }
 

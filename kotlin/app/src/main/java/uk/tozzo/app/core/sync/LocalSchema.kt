@@ -96,6 +96,10 @@ val localSchema: Schema =
                     Column.text("deleted_at"),
                 ),
             ),
+            Table(
+                "services",
+                listOf(Column.text("name"), Column.text("description"), Column.text("reference_price")),
+            ),
             Table("print_logs", listOf(Column.text("device_id"), Column.text("printed_at"))),
             Table("users", listOf(Column.text("name"), Column.text("role"))),
             Table.localOnly(

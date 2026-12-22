@@ -169,7 +169,7 @@ internal fun cleanPrice(
 
 /** Shows the digits as an amount typed from the cents ("1250" as 12.50), with the locale's decimal sign. */
 @Composable
-private fun rememberCentsTransformation(): VisualTransformation {
+internal fun rememberCentsTransformation(): VisualTransformation {
     val locale = LocalLocale.current.platformLocale
     return remember(locale) {
         val sign = DecimalFormatSymbols.getInstance(locale).decimalSeparator

@@ -27,6 +27,7 @@ import uk.tozzo.app.feature.rejections.RejectionsRoute
 import uk.tozzo.app.feature.sales.SaleDetailRoute
 import uk.tozzo.app.feature.sales.SalesRoute
 import uk.tozzo.app.feature.sell.SellRoute
+import uk.tozzo.app.feature.services.ServicesRoute
 import uk.tozzo.app.feature.settings.SettingsRoute
 import uk.tozzo.app.ui.components.LoadingState
 
@@ -113,6 +114,7 @@ private fun ShellRoute(
             },
             rejectionsContent = { RejectionsRoute() },
             productsContent = { ProductsRoute() },
+            servicesContent = { ServicesRoute() },
             sellContent = { onViewSale -> SellRoute(onViewSale = onViewSale) },
             ordersContent = { onNewOrder, onEdit -> OrdersRoute(onNewOrder = onNewOrder, onEdit = onEdit) },
             orderEditContent = { onExit -> OrderEditRoute(onExit = onExit) },
