@@ -68,7 +68,11 @@ private const val ONE_SALE_SQL =
         "i.quantity AS item_quantity, i.unit_price AS item_price, p.name AS product_name " +
         "FROM sales s LEFT JOIN users u ON u.id = s.seller_id " +
         "LEFT JOIN sale_items i ON i.sale_id = s.id AND i.deleted_at IS NULL " +
-        "LEFT JOIN products p ON p.id = i.product_id WHERE s.id = ? ORDER BY i.id"
+        "LEFT JOIN products p ON p.id = i.product_id WHERE s.id = ? " +
+        "UNION ALL SELECT s.id, s.sold_at, s.customer_name, s.payment_method, s.total, s.is_cancelled, u.name, " +
+        "v.quantity, v.unit_price, v.description " +
+        "FROM sales s LEFT JOIN users u ON u.id = s.seller_id " +
+        "JOIN sale_service_items v ON v.sale_id = s.id WHERE s.id = ?"
 
 /** The sales of the local database, with their lines. */
 class SaleRepository
@@ -100,7 +104,7 @@ class SaleRepository
 
         /** The sale even when cancelled (the detail may still be open while the cancel is written); null if unknown. */
         fun sale(id: String): Flow<SaleView?> =
-            sql.watch(ONE_SALE_SQL, listOf(id), ::toRow).map { group(it).firstOrNull() }
+            sql.watch(ONE_SALE_SQL, listOf(id, id), ::toRow).map { group(it).firstOrNull() }
 
         private fun where(filter: SaleFilter): Pair<String, List<Any?>> {
             val clauses = mutableListOf("COALESCE(s.is_cancelled, 0) = 0", "$SOLD_AT >= julianday(?)")

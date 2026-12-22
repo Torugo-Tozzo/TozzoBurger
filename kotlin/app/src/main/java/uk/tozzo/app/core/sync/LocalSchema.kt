@@ -83,6 +83,7 @@ val localSchema: Schema =
                     Column.text("payment_method"),
                     Column.text("seller_id"),
                     Column.text("order_id"),
+                    Column.text("service_order_id"),
                     Column.text("items_json"),
                 ),
             ),
@@ -101,6 +102,72 @@ val localSchema: Schema =
                 listOf(Column.text("name"), Column.text("description"), Column.text("reference_price")),
                 // So the rejection of a delete can still name the service.
                 trackPreviousValues = TrackPreviousValuesOptions(columnFilter = listOf("name")),
+            ),
+            Table(
+                "sale_service_items",
+                listOf(
+                    Column.text("sale_id"),
+                    Column.text("description"),
+                    Column.text("details"),
+                    Column.integer("quantity"),
+                    Column.text("unit_price"),
+                ),
+            ),
+            // accepted_quote and pending_items are the JSON of the server.
+            Table(
+                "service_orders",
+                listOf(
+                    Column.text("customer_name"),
+                    Column.text("description"),
+                    Column.text("status"),
+                    Column.text("due_at"),
+                    Column.text("completed_at"),
+                    Column.text("created_at"),
+                    Column.text("updated_at"),
+                    Column.text("responsible_id"),
+                    Column.text("accepted_quote"),
+                    Column.text("pending_items"),
+                ),
+            ),
+            Table(
+                "service_order_items",
+                listOf(
+                    Column.text("service_order_id"),
+                    Column.text("product_id"),
+                    Column.text("service_id"),
+                    Column.text("kind"),
+                    Column.text("description"),
+                    Column.text("details"),
+                    Column.integer("quantity"),
+                    Column.text("unit_price"),
+                    Column.integer("is_supplement"),
+                    Column.text("created_at"),
+                ),
+            ),
+            Table(
+                "service_order_events",
+                listOf(
+                    Column.text("service_order_id"),
+                    Column.text("to_status"),
+                    Column.text("action"),
+                    Column.text("user_id"),
+                    Column.text("created_at"),
+                ),
+            ),
+            // Never downloaded: each row is one action on a service order, the only thing of the module that
+            // is uploaded (see ServiceOrders).
+            Table(
+                "service_order_commands",
+                listOf(
+                    Column.text("order_id"),
+                    Column.text("action"),
+                    Column.text("customer_name"),
+                    Column.text("description"),
+                    Column.text("due_at"),
+                    Column.text("responsible_id"),
+                    Column.text("items_json"),
+                ),
+                insertOnly = true,
             ),
             Table("print_logs", listOf(Column.text("device_id"), Column.text("printed_at"))),
             Table("users", listOf(Column.text("name"), Column.text("role"))),

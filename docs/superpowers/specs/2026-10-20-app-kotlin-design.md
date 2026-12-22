@@ -293,3 +293,19 @@ Cada etapa termina com testes passando, o app rodando no emulador contra `dev-ap
 - Roteiro de COOK e DRIVER (itens 6 e 7): precisa de um estabelecimento de teste em plano pago, ou de contas criadas de outro jeito.
 - A folha "Adicionar item" da edição de pedido não fecha depois de escolher o produto, e o texto "Pedido para entrega" não marca a caixa (só a caixa marca).
 - Os pontos menores das revisões de cada task, listados no ledger da execução, entram na revisão final da etapa.
+
+## Registro de execução — etapa 3
+
+**Data:** 2026-12-22. 3a: catálogo de serviços. 3b: orçamentos e ordens de serviço. API `926ce2e`, publicada na dev; publication e GRANT do PowerSync incluem as três tabelas de OS, serviço reiniciado.
+
+**Decisão diferente do design:** o app não envia `service_orders` PUT/PATCH/DELETE. Cada ação vira uma linha em `service_order_commands`, o único item que sobe, e o servidor a executa sem conferir `expectedUpdatedAt` (a máquina de estados decide).
+
+**Conferido no emulador (release, conta MANAGER):**
+- fluxo inteiro offline (criar, orçar, aprovar, iniciar, adicionais, fechar): 8 comandos aplicados ao reconectar, venda de R$ 90,00 com as linhas de serviço;
+- cancelar a venda, reabrir e fechar de novo: a mesma venda reativada;
+- conflito (ordem cancelada no servidor, aprovação offline): recusada, explicada em Recusas, app voltou ao estado do servidor.
+
+**Limites conhecidos:**
+- se uma edição de orçamento for recusada, a aprovação enfileirada depois dela aprova o orçamento que está no servidor;
+- faltam, em relação ao web: filtros por estado e prazo, "salvar mão de obra no catálogo" e o nome da ação no histórico;
+- a lista de Vendas não resume os itens de uma venda só de serviços.

@@ -85,6 +85,8 @@ object UploadMapper {
         val values = op.data.orEmpty()
         return when (op.table) {
             SALE_ITEMS -> null
+            // The local effect of a service order command; only the command goes up.
+            "service_orders", "service_order_items", "service_order_events" -> null
             ORDER_ITEMS -> orderItemData(op, values)
             ORDERS -> orderData(op, values)
             // Saving a service without changing it queues an empty PATCH, which the API refuses.
@@ -93,6 +95,8 @@ object UploadMapper {
                 buildJsonObject {
                     putColumns(op.table, values.filterKeys { it != ITEMS_JSON })
                     if (op.table == SALES && op.op == PUT) putItems(values, always = true)
+                    // Only a quote or the supplements carry lines.
+                    if (op.table == "service_order_commands") putItems(values, always = false)
                 }
         }
     }

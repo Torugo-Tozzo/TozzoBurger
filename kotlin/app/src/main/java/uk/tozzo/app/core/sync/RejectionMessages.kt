@@ -81,6 +81,30 @@ private val MESSAGES: Map<String, Int> =
             "SERVICE_ID_CONFLICT",
             "SERVICE_UPDATE_EMPTY",
         )
+        // Service orders
+        codes(R.string.rejection_service_order_not_found, "SERVICE_ORDER_NOT_FOUND")
+        codes(
+            R.string.rejection_service_order_state,
+            "SERVICE_ORDER_CONFLICT",
+            "SERVICE_ORDER_TRANSITION_INVALID",
+            "SERVICE_ORDER_IMMUTABLE",
+            "SERVICE_ORDER_QUOTE_LOCKED",
+            "SERVICE_ORDER_SUPPLEMENTS_LOCKED",
+            "SERVICE_ORDER_PENDING_ITEMS",
+            "SERVICE_ORDER_PENDING_ITEMS_REQUIRED",
+            "SERVICE_ORDER_SALE_ACTIVE",
+            "SERVICE_ORDER_DELETE_LOCKED",
+        )
+        codes(
+            R.string.rejection_service_order_invalid,
+            "SERVICE_ORDER_INPUT_INVALID",
+            "SERVICE_ORDER_UPDATE_EMPTY",
+            "SERVICE_ORDER_ITEM_INVALID",
+            "SERVICE_ORDER_ITEMS_REQUIRED",
+            "SERVICE_ORDER_QUANTITY_INVALID",
+            "SERVICE_ORDER_PRICE_INVALID",
+            "RESPONSIBLE_NOT_FOUND",
+        )
         // Plan
         codes(R.string.rejection_plan_limit, "ORDER_LIMIT_REACHED", "PRODUCT_LIMIT_REACHED", "PLAN_UPGRADE_REQUIRED")
         codes(R.string.rejection_payment_required, "PAYMENT_REQUIRED")
@@ -107,6 +131,7 @@ fun tableLabel(table: String): Int? =
         "products" -> R.string.sync_table_products
         "product_types" -> R.string.sync_table_product_types
         "services" -> R.string.sync_table_services
+        "service_order_commands" -> R.string.sync_table_service_orders
         "print_logs" -> R.string.sync_table_print_logs
         "users" -> R.string.sync_table_users
         else -> null
