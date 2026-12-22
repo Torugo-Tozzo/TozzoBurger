@@ -84,6 +84,7 @@ fun ShellScreen(
     salesContent: (@Composable (onNewSale: () -> Unit, onOpen: (String) -> Unit) -> Unit)? = null,
     saleDetailContent: (@Composable (onExit: () -> Unit) -> Unit)? = null,
     serviceOrdersContent: (@Composable (execution: Boolean) -> Unit)? = null,
+    scheduleContent: (@Composable () -> Unit)? = null,
 ) {
     val items = remember(binding) { navigationItems(resolveNavigationModules(binding.role, binding.modules)) }
     val labels = remember(items) { items.associate { it.destination to it.label } }
@@ -131,6 +132,7 @@ fun ShellScreen(
                     salesContent,
                     saleDetailContent,
                     serviceOrdersContent,
+                    scheduleContent,
                 ),
             )
         }
@@ -223,6 +225,7 @@ private fun DestinationContent(
         AppDestination.SALES -> slots.sales.orPlaceholder(title) { it(openSell) { id -> navController.openSale(id) } }
         AppDestination.ESTIMATES -> slots.serviceOrders.orPlaceholder(title) { it(false) }
         AppDestination.SERVICE_ORDERS -> slots.serviceOrders.orPlaceholder(title) { it(true) }
+        AppDestination.SCHEDULE -> slots.schedule.orPlaceholder(title) { it() }
         else -> ModulePlaceholderScreen(title)
     }
 }
@@ -247,6 +250,7 @@ private class ShellSlots(
     val sales: (@Composable (onNewSale: () -> Unit, onOpen: (String) -> Unit) -> Unit)? = null,
     val saleDetail: (@Composable (onExit: () -> Unit) -> Unit)? = null,
     val serviceOrders: (@Composable (execution: Boolean) -> Unit)? = null,
+    val schedule: (@Composable () -> Unit)? = null,
 )
 
 /** How the user moves around: the drawer's ☰ button, or the ⋮ menu of the roles without a drawer. */

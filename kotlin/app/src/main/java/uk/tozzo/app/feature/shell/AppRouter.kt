@@ -26,6 +26,7 @@ import uk.tozzo.app.feature.products.ProductsRoute
 import uk.tozzo.app.feature.rejections.RejectionsRoute
 import uk.tozzo.app.feature.sales.SaleDetailRoute
 import uk.tozzo.app.feature.sales.SalesRoute
+import uk.tozzo.app.feature.schedule.ScheduleRoute
 import uk.tozzo.app.feature.sell.SellRoute
 import uk.tozzo.app.feature.serviceorders.ServiceOrdersRoute
 import uk.tozzo.app.feature.services.ServicesRoute
@@ -124,6 +125,7 @@ private fun ShellRoute(
             salesContent = { onNewSale, onOpen -> SalesRoute(onNewSale = onNewSale, onOpen = onOpen) },
             saleDetailContent = { onExit -> SaleDetailRoute(onExit = onExit) },
             serviceOrdersContent = { execution -> ServiceOrdersRoute(execution) },
+            scheduleContent = { ScheduleRoute() },
         )
     }
 }

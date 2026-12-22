@@ -309,3 +309,12 @@ Cada etapa termina com testes passando, o app rodando no emulador contra `dev-ap
 - se uma edição de orçamento for recusada, a aprovação enfileirada depois dela aprova o orçamento que está no servidor;
 - faltam, em relação ao web: filtros por estado e prazo, "salvar mão de obra no catálogo" e o nome da ação no histórico;
 - a lista de Vendas não resume os itens de uma venda só de serviços.
+
+## Registro de execução — etapa 4 (Agenda)
+
+**Decisões (aprovadas pelo usuário em 2026-12-22):**
+- no celular, a Agenda é uma **lista da semana**, no lugar da grade do web; sem as visões de dia e mês;
+- o app não envia `calendar_events`/`calendar_shifts` PUT/PATCH/DELETE: cada gravação vira uma linha em `calendar_commands`, com o registro inteiro (membros incluídos), como nas OS;
+- o horário de funcionamento é só leitura no app; a edição fica para a etapa 5, em Configurações, online.
+
+**Limites conhecidos:** sem conferência de versão, como no web: a última edição que chega vale. Editar ou excluir um turno semanal vale para a série inteira.

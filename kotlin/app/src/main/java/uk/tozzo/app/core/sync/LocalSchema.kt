@@ -169,6 +169,55 @@ val localSchema: Schema =
                 ),
                 insertOnly = true,
             ),
+            Table(
+                "calendar_events",
+                listOf(
+                    Column.text("type"),
+                    Column.text("title"),
+                    Column.text("employee_id"),
+                    Column.text("start_date"),
+                    Column.text("start_time"),
+                    Column.text("end_date"),
+                    Column.text("end_time"),
+                    Column.integer("repeat_weekly"),
+                    Column.text("repeat_until"),
+                ),
+            ),
+            Table(
+                "calendar_shifts",
+                listOf(
+                    Column.text("title"),
+                    Column.text("start_date"),
+                    Column.text("start_time"),
+                    Column.text("end_date"),
+                    Column.text("end_time"),
+                    Column.integer("repeat_weekly"),
+                    Column.text("repeat_until"),
+                ),
+            ),
+            Table(
+                "calendar_shift_assignments",
+                listOf(
+                    Column.text("shift_id"),
+                    Column.text("employee_id"),
+                    Column.text("start_date"),
+                    Column.text("start_time"),
+                    Column.text("end_date"),
+                    Column.text("end_time"),
+                ),
+            ),
+            // Only the business hours of the own establishment.
+            Table("establishment", listOf(Column.text("business_hours"))),
+            // Never downloaded, like service_order_commands (see StaffCalendar).
+            Table(
+                "calendar_commands",
+                listOf(
+                    Column.text("entry_id"),
+                    Column.text("action"),
+                    Column.text("payload_json"),
+                ),
+                insertOnly = true,
+            ),
             Table("print_logs", listOf(Column.text("device_id"), Column.text("printed_at"))),
             Table("users", listOf(Column.text("name"), Column.text("role"))),
             Table.localOnly(

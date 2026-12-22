@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import uk.tozzo.app.core.network.ApiJson
 import uk.tozzo.app.core.network.SyncApi
@@ -28,6 +29,13 @@ data class PendingOp(
     /** The values the row had before (only `orders.customer_name` is tracked); a DELETE has no [data]. */
     val previous: Map<String, Any?>? = null,
 )
+
+// The command keeps the entry as JSON, so its booleans and members go up as they are.
+private fun calendarData(values: Map<String, Any?>): JsonObject {
+    val payload = requireNotNull(values["payload_json"] as? String) { "a calendar command needs its payload" }
+    val columns = values.filterKeys { it != "payload_json" }.mapValues { JsonPrimitive(it.value?.toString()) }
+    return JsonObject(columns + ApiJson.parseToJsonElement(payload).jsonObject)
+}
 
 /** Turns [PendingOp]s into the ops of `POST /v1/sync/upload`. */
 object UploadMapper {
@@ -87,6 +95,9 @@ object UploadMapper {
             SALE_ITEMS -> null
             // The local effect of a service order command; only the command goes up.
             "service_orders", "service_order_items", "service_order_events" -> null
+            // Likewise for the calendar; the establishment is only ever downloaded.
+            "calendar_events", "calendar_shifts", "calendar_shift_assignments", "establishment" -> null
+            "calendar_commands" -> calendarData(values)
             ORDER_ITEMS -> orderItemData(op, values)
             ORDERS -> orderData(op, values)
             // Saving a service without changing it queues an empty PATCH, which the API refuses.

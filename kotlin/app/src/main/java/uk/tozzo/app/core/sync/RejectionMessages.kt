@@ -105,6 +105,15 @@ private val MESSAGES: Map<String, Int> =
             "SERVICE_ORDER_PRICE_INVALID",
             "RESPONSIBLE_NOT_FOUND",
         )
+        // Calendar
+        codes(R.string.rejection_calendar_not_found, "CALENDAR_EVENT_NOT_FOUND", "CALENDAR_SHIFT_NOT_FOUND")
+        codes(
+            R.string.rejection_calendar_invalid,
+            "CALENDAR_EVENT_INVALID",
+            "CALENDAR_SHIFT_INVALID",
+            "SHIFT_MEMBER_INVALID",
+        )
+        codes(R.string.rejection_employee_not_found, "EMPLOYEE_NOT_FOUND")
         // Plan
         codes(R.string.rejection_plan_limit, "ORDER_LIMIT_REACHED", "PRODUCT_LIMIT_REACHED", "PLAN_UPGRADE_REQUIRED")
         codes(R.string.rejection_payment_required, "PAYMENT_REQUIRED")
@@ -132,6 +141,7 @@ fun tableLabel(table: String): Int? =
         "product_types" -> R.string.sync_table_product_types
         "services" -> R.string.sync_table_services
         "service_order_commands" -> R.string.sync_table_service_orders
+        "calendar_commands" -> R.string.sync_table_calendar
         "print_logs" -> R.string.sync_table_print_logs
         "users" -> R.string.sync_table_users
         else -> null
