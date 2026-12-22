@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.tozzo.app.core.data.DeliveryRefusal
@@ -48,9 +49,18 @@ class DeliveriesViewModel
         /** Only DRIVER lacks the management actions (assign, go back, finish) and the drivers list. */
         val canManage: Boolean = binding.current.value?.role != Role.DRIVER
 
+        private val self = binding.current.value
+
         /** Null until the first read of the database. */
         val board: StateFlow<Map<DeliveryStage, List<OrderView>>?> =
-            repository.board().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+            repository
+                .board()
+                // A driver's sync brings no users, so their own name comes from the session.
+                .map { board ->
+                    board.mapValues { (_, orders) ->
+                        orders.map { if (it.driverId == self?.userId) it.copy(driverName = self?.userName) else it }
+                    }
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
         val drivers: StateFlow<List<Driver>> =
             repository

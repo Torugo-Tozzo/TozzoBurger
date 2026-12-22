@@ -221,6 +221,8 @@ class DeliveriesViewModelTest {
             sql.seedItem("i1", "o1", "p1", 2, status = "READY")
             val vm = viewModel(Role.DRIVER)
             val order = watch(vm)
+            // No users row on a driver's device: the name is the signed-in one.
+            assertEquals(foodOwnerBinding(Role.DRIVER).userName, order.driverName)
 
             vm.start(order)
 
