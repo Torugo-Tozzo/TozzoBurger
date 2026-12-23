@@ -16,3 +16,12 @@ fun Context.openWebPath(path: String) {
         // no browser installed: nothing to open
     }
 }
+
+/** Opens an absolute [url] (a download, say) in whatever handles it. */
+fun Context.openUrl(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        // no browser installed: nothing to open
+    }
+}

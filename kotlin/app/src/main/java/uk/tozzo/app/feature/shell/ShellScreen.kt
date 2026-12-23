@@ -85,6 +85,9 @@ fun ShellScreen(
     saleDetailContent: (@Composable (onExit: () -> Unit) -> Unit)? = null,
     serviceOrdersContent: (@Composable (execution: Boolean) -> Unit)? = null,
     scheduleContent: (@Composable () -> Unit)? = null,
+    reportsContent: (@Composable () -> Unit)? = null,
+    employeesContent: (@Composable () -> Unit)? = null,
+    devicesContent: (@Composable () -> Unit)? = null,
 ) {
     val items = remember(binding) { navigationItems(resolveNavigationModules(binding.role, binding.modules)) }
     val labels = remember(items) { items.associate { it.destination to it.label } }
@@ -133,6 +136,9 @@ fun ShellScreen(
                     saleDetailContent,
                     serviceOrdersContent,
                     scheduleContent,
+                    reportsContent,
+                    employeesContent,
+                    devicesContent,
                 ),
             )
         }
@@ -197,6 +203,7 @@ private fun ShellNavHost(
 }
 
 /** The screen of a top-level [destination]: its slot, or the placeholder while the module has none. */
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun DestinationContent(
     destination: AppDestination,
@@ -226,7 +233,9 @@ private fun DestinationContent(
         AppDestination.ESTIMATES -> slots.serviceOrders.orPlaceholder(title) { it(false) }
         AppDestination.SERVICE_ORDERS -> slots.serviceOrders.orPlaceholder(title) { it(true) }
         AppDestination.SCHEDULE -> slots.schedule.orPlaceholder(title) { it() }
-        else -> ModulePlaceholderScreen(title)
+        AppDestination.REPORTS -> slots.reports.orPlaceholder(title) { it() }
+        AppDestination.EMPLOYEES -> slots.employees.orPlaceholder(title) { it() }
+        AppDestination.DEVICES -> slots.devices.orPlaceholder(title) { it() }
     }
 }
 
@@ -251,6 +260,9 @@ private class ShellSlots(
     val saleDetail: (@Composable (onExit: () -> Unit) -> Unit)? = null,
     val serviceOrders: (@Composable (execution: Boolean) -> Unit)? = null,
     val schedule: (@Composable () -> Unit)? = null,
+    val reports: (@Composable () -> Unit)? = null,
+    val employees: (@Composable () -> Unit)? = null,
+    val devices: (@Composable () -> Unit)? = null,
 )
 
 /** How the user moves around: the drawer's ☰ button, or the ⋮ menu of the roles without a drawer. */

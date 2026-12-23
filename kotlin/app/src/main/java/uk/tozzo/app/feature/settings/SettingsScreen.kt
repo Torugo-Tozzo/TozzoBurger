@@ -38,7 +38,7 @@ fun SettingsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.unbound.collect { onUnbound() } }
     LaunchedEffect(viewModel) { viewModel.signedOut.collect { onSignedOut() } }
-    SettingsScreen(state, BuildConfig.VERSION_NAME, viewModel::unbind, viewModel::signOut)
+    SettingsScreen(state, BuildConfig.VERSION_NAME, viewModel::unbind, viewModel::signOut) { ManagementSections() }
 }
 
 @Composable
@@ -47,6 +47,7 @@ fun SettingsScreen(
     versionName: String,
     onUnbind: () -> Unit,
     onSignOut: () -> Unit,
+    management: @Composable () -> Unit = {},
 ) {
     // 0 = no dialog, 1 = the usual confirmation, 2 = the extra one when rejections would be deleted.
     var step by rememberSaveable { mutableIntStateOf(0) }
@@ -61,6 +62,7 @@ fun SettingsScreen(
                 Field(stringResource(R.string.settings_version), versionName)
             }
         }
+        management()
         TozzoButton(
             text = stringResource(R.string.action_logout),
             onClick = onSignOut,

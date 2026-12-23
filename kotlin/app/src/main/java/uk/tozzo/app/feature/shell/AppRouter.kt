@@ -15,6 +15,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import uk.tozzo.app.feature.deliveries.DeliveriesRoute
+import uk.tozzo.app.feature.devices.DevicesRoute
+import uk.tozzo.app.feature.employees.EmployeesRoute
 import uk.tozzo.app.feature.firstsync.FirstSyncRoute
 import uk.tozzo.app.feature.kitchen.KitchenRoute
 import uk.tozzo.app.feature.login.LoginRoute
@@ -24,6 +26,7 @@ import uk.tozzo.app.feature.orders.OrderEditRoute
 import uk.tozzo.app.feature.orders.OrdersRoute
 import uk.tozzo.app.feature.products.ProductsRoute
 import uk.tozzo.app.feature.rejections.RejectionsRoute
+import uk.tozzo.app.feature.reports.ReportsRoute
 import uk.tozzo.app.feature.sales.SaleDetailRoute
 import uk.tozzo.app.feature.sales.SalesRoute
 import uk.tozzo.app.feature.schedule.ScheduleRoute
@@ -126,6 +129,9 @@ private fun ShellRoute(
             saleDetailContent = { onExit -> SaleDetailRoute(onExit = onExit) },
             serviceOrdersContent = { execution -> ServiceOrdersRoute(execution) },
             scheduleContent = { ScheduleRoute() },
+            reportsContent = { ReportsRoute() },
+            employeesContent = { EmployeesRoute() },
+            devicesContent = { DevicesRoute() },
         )
     }
 }

@@ -218,6 +218,7 @@ val localSchema: Schema =
                 ),
                 insertOnly = true,
             ),
+            Table.localOnly("api_cache", listOf(Column.text("body"))),
             Table("print_logs", listOf(Column.text("device_id"), Column.text("printed_at"))),
             Table("users", listOf(Column.text("name"), Column.text("role"))),
             Table.localOnly(

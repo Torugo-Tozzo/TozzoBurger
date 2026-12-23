@@ -24,6 +24,7 @@ annotation class RefreshClient
 @Retention(AnnotationRetention.BINARY)
 annotation class PresignClient
 
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -71,6 +72,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun uploadsApi(retrofit: Retrofit): UploadsApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun reportApi(retrofit: Retrofit): ReportApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun adminApi(retrofit: Retrofit): AdminApi = retrofit.create()
 
     @Provides
     @Singleton

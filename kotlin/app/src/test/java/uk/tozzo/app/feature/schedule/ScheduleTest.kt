@@ -156,6 +156,32 @@ class ScheduleTest {
         }
 
     @Test
+    fun anOldSingleShiftIsEditedAsAnEventOfOneEmployee() =
+        runBlocking {
+            val sql = CrudRecorder(RobolectricSql())
+            val calendar = StaffCalendar(sql)
+            val old = Entry("", EntryKind.SINGLE, night.span, employeeId = "ana", repeatWeekly = true)
+            calendar.save(old)
+            val stored = calendar.entries().first().single()
+
+            sql.clear()
+            calendar.save(stored.copy(employeeId = "bia"))
+            val edited = calendar.entries().first().single()
+            assertEquals(EntryKind.SINGLE, edited.kind)
+            assertEquals("bia", edited.employeeId)
+            val data =
+                sql.entries
+                    .mapNotNull { UploadMapper.toJson(it.toPendingOp(), "d") }
+                    .single()["data"]!!
+                    .jsonObject
+            assertEquals("EVENT_UPDATE", data["action"]!!.jsonPrimitive.content)
+            assertEquals("SHIFT", data["type"]!!.jsonPrimitive.content)
+            assertEquals("bia", data["employee_id"]!!.jsonPrimitive.content)
+            assertNull(data["title"])
+            assertNull(data["members"])
+        }
+
+    @Test
     fun aNewStartDateCarriesTheCustomHoursAndTheOthersFollowTheShift() {
         val form = EntryForm(night)
         assertEquals(setOf("bia"), form.custom)

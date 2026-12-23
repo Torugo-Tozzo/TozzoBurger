@@ -122,6 +122,18 @@ class RootViewModelTest {
         }
 
     @Test
+    fun modulesSavedInTheSettingsReachTheShell() =
+        runTest(UnconfinedTestDispatcher()) {
+            connectivity.online.value = false
+            serverProfile = Result.failure(IllegalStateException())
+            signedIn(hasSynced = true)
+            val vm = viewModel()
+            val changed = foodOwnerBinding().copy(establishmentName = "Outro nome")
+            binding.save(changed)
+            assertEquals(RootState.Ready(changed, AppDestination.SELL), vm.state.value)
+        }
+
+    @Test
     fun readyWithoutNetwork() =
         runTest(UnconfinedTestDispatcher()) {
             connectivity.online.value = false

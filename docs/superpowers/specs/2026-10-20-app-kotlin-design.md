@@ -318,3 +318,28 @@ Cada etapa termina com testes passando, o app rodando no emulador contra `dev-ap
 - o horário de funcionamento é só leitura no app; a edição fica para a etapa 5, em Configurações, online.
 
 **Limites conhecidos:** sem conferência de versão, como no web: a última edição que chega vale. Editar ou excluir um turno semanal vale para a série inteira.
+
+**Publicado na dev em 2026-12-22:** API `457f951`, app `0fe2200`; publication e GRANT do PowerSync incluem as três tabelas da agenda, serviço reiniciado.
+
+**Conferido no emulador (release):**
+- horário de funcionamento chega pelo sync;
+- offline: turno semanal que vira a noite, com horário próprio de um membro; edição só dos membros; data de dia inteiro; exclusão. Ao reconectar, o servidor ficou igual, sem membro duplicado;
+- série editada a partir da semana seguinte: o início não mudou;
+- turno apagado no servidor e editado offline: recusado, explicado em Recusas, cópia local removida;
+- conta EMPLOYEE: vê a semana, sem criar, editar nem excluir.
+
+**Conferido em 2026-12-23:**
+- turno antigo de um só funcionário: agora tem teste automático; no emulador, edição offline (funcionário e repetição) e exclusão chegaram ao servidor;
+- Agenda em `en`, `es`, `fr`, `hi` e `zh` (lista, detalhe, formulários). Corrigido: em `en` e `zh` o horário especial mostrava "salvar turno".
+
+## Registro de execução — etapa 5 (Gestão)
+
+**Decisões (aprovadas pelo usuário em 2026-12-23):** gráficos com a biblioteca Vico; exportação (Excel/PDF) gerada pela API e aberta no navegador.
+
+**Conferido no emulador (release, conta MANAGER) em 2026-12-23:**
+- Produtos vendidos e Vendas por horário (18/10 e 22/10) iguais ao banco; Excel e PDF baixados com os mesmos totais; relatórios offline funcionam e a exportação pede conexão;
+- Funcionários: criar, editar e excluir chegaram ao servidor;
+- Dispositivos: a data do aparelho atual é a mesma do banco;
+- Configurações: horário de funcionamento salvo no servidor.
+
+**Não conferido:** seções só do dono (login Google), conta EMPLOYEE nas telas novas, filtro por tipo de alimento, troca de visualização do gráfico, desconectar dispositivo.

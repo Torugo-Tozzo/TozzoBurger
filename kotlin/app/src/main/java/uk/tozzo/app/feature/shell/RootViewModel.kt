@@ -84,12 +84,26 @@ class RootViewModel
 
         init {
             resolve()
+            // The settings may change the modules of the bound user: the menu follows at once.
+            viewModelScope.launch {
+                var previous: Binding? = null
+                deviceBinding.current.collect { binding ->
+                    val changed = previous != null && binding != previous
+                    previous = binding
+                    if (changed && binding != null) follow(binding)
+                }
+            }
             viewModelScope.launch {
                 sessionEvents.events.collect {
                     handle(it)
                     sessionEvents.consume()
                 }
             }
+        }
+
+        private fun follow(binding: Binding) {
+            val shown = _state.value as? RootState.Ready ?: return
+            if (binding != shown.binding) moveTo(readyOrBlocked(binding))
         }
 
         /** The login stored a new binding and session. */

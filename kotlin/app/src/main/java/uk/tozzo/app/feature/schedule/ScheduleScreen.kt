@@ -14,16 +14,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,26 +42,22 @@ import uk.tozzo.app.domain.error
 import uk.tozzo.app.feature.products.FormColumn
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
+import uk.tozzo.app.ui.components.DateButton
 import uk.tozzo.app.ui.components.EmptyState
 import uk.tozzo.app.ui.components.LabeledCheckbox
 import uk.tozzo.app.ui.components.LoadingState
+import uk.tozzo.app.ui.components.TimeButton
 import uk.tozzo.app.ui.components.TozzoButton
 import uk.tozzo.app.ui.components.TozzoCard
 import uk.tozzo.app.ui.components.TozzoTextField
+import uk.tozzo.app.ui.components.shortDate
 import java.time.DayOfWeek
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
 private const val MAX_TITLE = 120
-
-private fun shortDate(date: LocalDate) = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).format(date)
 
 private fun weekday(date: LocalDate) =
     "${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())}, ${shortDate(date)}"
@@ -529,62 +519,4 @@ private fun SpanFields(
             onChange(span.copy(end = LocalDateTime.of(span.end.toLocalDate(), it)))
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateButton(
-    label: String,
-    date: LocalDate?,
-    modifier: Modifier = Modifier.fillMaxWidth(),
-    onPick: (LocalDate) -> Unit,
-) {
-    var picking by remember { mutableStateOf(false) }
-    TozzoButton(
-        "$label: ${date?.let(::shortDate) ?: "—"}",
-        { picking = true },
-        modifier,
-        variant = ButtonVariant.Outline,
-    )
-    if (!picking) return
-    val state =
-        rememberDatePickerState(
-            initialSelectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-        )
-    DatePickerDialog(
-        onDismissRequest = { picking = false },
-        confirmButton = {
-            TozzoButton(stringResource(R.string.common_save), {
-                picking = false
-                state.selectedDateMillis?.let {
-                    onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                }
-            })
-        },
-    ) { DatePicker(state) }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TimeButton(
-    time: LocalTime,
-    onPick: (LocalTime) -> Unit,
-) {
-    var picking by remember { mutableStateOf(false) }
-    TozzoButton(time.toString(), { picking = true }, variant = ButtonVariant.Outline)
-    if (!picking) return
-    val state = rememberTimePickerState(time.hour, time.minute, is24Hour = true)
-    AlertDialog(
-        onDismissRequest = { picking = false },
-        text = { TimePicker(state) },
-        confirmButton = {
-            TozzoButton(stringResource(R.string.common_save), {
-                picking = false
-                onPick(LocalTime.of(state.hour, state.minute))
-            })
-        },
-        dismissButton = {
-            TozzoButton(stringResource(R.string.common_cancel), { picking = false }, variant = ButtonVariant.Ghost)
-        },
-    )
 }

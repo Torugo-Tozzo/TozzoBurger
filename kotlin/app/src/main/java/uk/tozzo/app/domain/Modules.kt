@@ -224,3 +224,29 @@ fun needsWebSetup(
     val profiles = establishment?.businessProfiles
     return if (profiles == null) establishment?.category == null else profiles.isEmpty()
 }
+
+/** The modules a profile brings that the menu can hide (the inventory ones are not built yet). */
+fun profileChoices(profile: BusinessProfile): List<BusinessModule> =
+    profileModules.getValue(profile).filterNot { it in optInModules }
+
+/** Choosing a profile turns its suggested modules on; leaving it takes its modules away (as the web). */
+fun toggleProfile(
+    profiles: List<BusinessProfile>,
+    modules: List<BusinessModule>,
+    profile: BusinessProfile,
+): Pair<List<BusinessProfile>, List<BusinessModule>> {
+    val leaving = profile in profiles
+    val next = BusinessProfile.entries.filter { if (it == profile) !leaving else it in profiles }
+    val selected =
+        if (leaving) modules - profileModules.getValue(profile).toSet() else modules + suggestedBusinessModules(next)
+    return next to modulesForProfiles(next, selected)
+}
+
+fun toggleModule(
+    modules: List<BusinessModule>,
+    module: BusinessModule,
+): List<BusinessModule> {
+    if (module in requiredModules) return modules
+    val selected = if (module in modules) modules - module else modules + module
+    return BusinessModule.entries.filter { it in selected }
+}
