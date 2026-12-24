@@ -89,7 +89,7 @@ class PrintSaleTest {
         assertEquals("AA:BB", address)
         // 32 columns: 8 of "( 2 x ) ", the name, the dots and the total.
         val item = text.lines().first { "X-Burger" in it }
-        assertEquals("\u001bE1( 2 x ) X-Burger........R$\u00a020,00\u001bE0", item)
+        assertEquals("\u001bE1( 2 x ) X-Burger........R$ 20,00\u001bE0", item)
         assertTrue("( 1 x ) ?" in text)
         assertEquals(listOf(runBlocking { identity.id() }), logs())
     }
