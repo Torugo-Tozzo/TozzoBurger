@@ -16,6 +16,7 @@ import uk.tozzo.app.core.network.toApiProblem
 import uk.tozzo.app.domain.BusinessModule
 import uk.tozzo.app.domain.BusinessProfile
 import uk.tozzo.app.domain.EstablishmentModules
+import uk.tozzo.app.domain.Place
 import uk.tozzo.app.domain.Role
 import uk.tozzo.app.domain.needsWebSetup
 import java.io.IOException
@@ -275,5 +276,6 @@ private fun Me.toBinding(establishmentId: String): Binding? {
         establishmentName = establishment.tradeName,
         modules = establishment.toModules(),
         plan = establishment.plan,
+        place = Place(establishment.city, establishment.state, establishment.country),
     )
 }

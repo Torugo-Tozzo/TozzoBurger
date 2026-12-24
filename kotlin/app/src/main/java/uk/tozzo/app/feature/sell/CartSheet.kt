@@ -25,10 +25,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.tozzo.app.R
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.CartLine
+import uk.tozzo.app.domain.AddressForm
 import uk.tozzo.app.domain.PaymentMethod
+import uk.tozzo.app.ui.components.AddressFields
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
+import uk.tozzo.app.ui.components.EditAddress
 import uk.tozzo.app.ui.components.LabeledCheckbox
 import uk.tozzo.app.ui.components.MoneyText
 import uk.tozzo.app.ui.components.PaymentMethodSelector
@@ -42,7 +46,8 @@ data class CartSheetState(
     val customerName: String,
     val canGenerateOrder: Boolean,
     val isDelivery: Boolean,
-    val address: String,
+    val address: AddressForm,
+    val lookups: AddressLookups,
     val payment: PaymentMethod?,
     val totalCents: Long,
     val canSell: Boolean,
@@ -53,7 +58,7 @@ data class CartSheetState(
 data class CartSheetActions(
     val onCustomerName: (String) -> Unit,
     val onDelivery: (Boolean) -> Unit,
-    val onAddress: (String) -> Unit,
+    val onAddress: EditAddress,
     val onPayment: (PaymentMethod?) -> Unit,
     val onIncrease: (String) -> Unit,
     val onDecrease: (String) -> Unit,
@@ -75,6 +80,7 @@ internal fun CartSheetRoute(
             canGenerateOrder = viewModel.canGenerateOrder.collectAsStateWithLifecycle().value,
             isDelivery = viewModel.isDelivery.collectAsStateWithLifecycle().value,
             address = viewModel.address.collectAsStateWithLifecycle().value,
+            lookups = viewModel.lookups,
             payment = viewModel.payment.collectAsStateWithLifecycle().value,
             totalCents = viewModel.totalCents.collectAsStateWithLifecycle().value,
             canSell = viewModel.canSell.collectAsStateWithLifecycle().value,
@@ -85,7 +91,7 @@ internal fun CartSheetRoute(
         CartSheetActions(
             onCustomerName = viewModel::setCustomerName,
             onDelivery = viewModel::setDelivery,
-            onAddress = viewModel::setAddress,
+            onAddress = viewModel::editAddress,
             onPayment = viewModel::setPayment,
             onIncrease = viewModel::increase,
             onDecrease = viewModel::decrease,
@@ -179,14 +185,7 @@ private fun DeliveryFields(
     actions: CartSheetActions,
 ) {
     LabeledCheckbox(stringResource(R.string.cart_delivery), state.isDelivery, actions.onDelivery)
-    if (state.isDelivery) {
-        TozzoTextField(
-            state.address,
-            actions.onAddress,
-            stringResource(R.string.cart_address),
-            error = if (state.address.isBlank()) stringResource(R.string.cart_address_required) else null,
-        )
-    }
+    if (state.isDelivery) AddressFields(state.address, actions.onAddress, state.lookups)
 }
 
 @Composable

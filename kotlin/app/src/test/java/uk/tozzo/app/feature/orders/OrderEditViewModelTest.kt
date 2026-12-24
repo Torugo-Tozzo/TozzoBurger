@@ -17,12 +17,16 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.CatalogRepository
 import uk.tozzo.app.core.data.OrderRepository
 import uk.tozzo.app.core.data.OrderWriter
+import uk.tozzo.app.core.data.decodeAddress
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.AddressDetails
 import uk.tozzo.app.domain.ItemStatus
 import uk.tozzo.app.domain.PaymentMethod
+import uk.tozzo.app.domain.Place
 import uk.tozzo.app.domain.Product
 import uk.tozzo.app.testing.MemoryStore
 import uk.tozzo.app.testing.RobolectricSql
@@ -51,12 +55,14 @@ class OrderEditViewModelTest {
 
     private suspend fun viewModel(orderId: String): OrderEditViewModel {
         val binding = DeviceBinding(MemoryStore())
-        binding.save(foodOwnerBinding())
+        binding.save(foodOwnerBinding().copy(place = Place("São Paulo", "SP", "BR")))
         return OrderEditViewModel(
             SavedStateHandle(mapOf("orderId" to orderId)),
             OrderRepository(sql),
             CatalogRepository(sql),
             OrderWriter(sql, binding, Clock.systemUTC()),
+            binding,
+            AddressLookups.None,
         )
     }
 
@@ -251,6 +257,43 @@ class OrderEditViewModelTest {
             assertTrue(exits.isEmpty())
             vm.consumeMessage()
             assertNull(vm.message.value)
+        }
+
+    @Test
+    fun anOldOrderKeepsItsTextUntilItIsSplit() =
+        runTest {
+            sql.seedOrder("d", isDelivery = 1, address = "Rua A, 10")
+            val vm = viewModel("d")
+
+            assertNull(vm.state.value.form)
+            assertFalse(vm.state.value.dirty)
+            assertEquals("Rua A, 10, São Paulo - SP, Brazil", vm.state.value.navigation)
+
+            vm.splitAddress()
+            assertEquals(
+                "Rua A, 10",
+                vm.state.value.form
+                    ?.street,
+            )
+            assertEquals(
+                "São Paulo",
+                vm.state.value.form
+                    ?.city,
+            )
+            // The number is still in the street.
+            vm.save()
+            assertEquals(OrderEditMessage.ADDRESS_REQUIRED, vm.message.value)
+
+            vm.editAddress { it.copy(street = "Rua A", number = "10") }
+            assertTrue(vm.state.value.dirty)
+            vm.save()
+            val saved =
+                sql.getAll("SELECT delivery_address, delivery_address_details AS d FROM orders", emptyList()) {
+                    it.string("delivery_address") to decodeAddress(it.string("d"))
+                }
+            val details = AddressDetails("Rua A", "São Paulo", "BR", number = "10", state = "SP")
+            assertEquals(listOf("Rua A, 10, São Paulo - SP" to details), saved)
+            assertFalse(vm.state.value.dirty)
         }
 
     @Test

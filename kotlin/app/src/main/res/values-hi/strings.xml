@@ -511,13 +511,10 @@
     <string name="set_info_title">प्रतिष्ठान की जानकारी संपादित करें</string>
     <string name="set_trade_name">प्रतिष्ठान का नाम</string>
     <string name="set_phone">फ़ोन</string>
-    <string name="set_zip">पिन कोड</string>
     <string name="set_street">सड़क</string>
     <string name="set_number">नंबर</string>
     <string name="set_complement">पूरक पता</string>
     <string name="set_neighborhood">पड़ोस</string>
-    <string name="set_city">शहर</string>
-    <string name="set_state">राज्य</string>
     <string name="set_cnpj">कर पहचान संख्या (CNPJ)</string>
     <string name="set_info_save">जानकारी सहेजें</string>
     <string name="set_info_saved">प्रतिष्ठान की जानकारी अपडेट हो गई।</string>
@@ -582,4 +579,23 @@
     <string name="printer_continue">जारी रखें</string>
     <string name="receipt_locale">hi</string>
     <string name="printer_save_failed">प्रिंटर सहेजा नहीं जा सका।</string>
+    <string name="address_zip">पिन / पोस्टल कोड</string>
+    <string name="address_zip_not_found">यह पिन कोड नहीं मिला। पता खुद लिखें।</string>
+    <string name="address_street">सड़क</string>
+    <string name="address_number">नंबर</string>
+    <string name="address_no_number">नंबर नहीं है</string>
+    <string name="address_neighborhood">मोहल्ला</string>
+    <string name="address_neighborhood_hint">ज़रूरी नहीं, पर सही सड़क ढूँढने में मदद करता है।</string>
+    <string name="address_complement">पूरक पता</string>
+    <string name="address_reference">पहचान का स्थान</string>
+    <string name="address_country">देश</string>
+    <string name="address_state">राज्य / प्रांत</string>
+    <string name="address_city">शहर</string>
+    <string name="address_incomplete_place">प्रतिष्ठान का पता अभी अधूरा है। जब मालिक सेटिंग्स में शहर, राज्य और देश भर देंगे, तो वे यहाँ अपने-आप आ जाएँगे।</string>
+    <string name="address_split">अलग-अलग फ़ील्ड में बाँटें</string>
+    <string name="address_required">ज़रूरी</string>
+    <string name="address_places_source">स्थान: Countries States Cities Database (ODbL)</string>
+    <string name="navigate">रास्ता देखें</string>
+    <string name="navigate_title">पता इसमें खोलें</string>
+    <string name="rejection_delivery_address_incomplete">डिलीवरी के पते में सड़क, शहर और सही देश ज़रूरी है।</string>
 </resources>

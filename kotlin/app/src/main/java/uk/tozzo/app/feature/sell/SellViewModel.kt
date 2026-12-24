@@ -21,13 +21,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.CartLine
 import uk.tozzo.app.core.data.CatalogRepository
-import uk.tozzo.app.core.data.MAX_DELIVERY_ADDRESS
 import uk.tozzo.app.core.data.OrderWriter
 import uk.tozzo.app.core.data.SaleWriter
 import uk.tozzo.app.core.data.totalCents
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.AddressForm
 import uk.tozzo.app.domain.BusinessModule
 import uk.tozzo.app.domain.PaymentMethod
 import uk.tozzo.app.domain.Product
@@ -60,14 +61,16 @@ class SellViewModel
         catalog: CatalogRepository,
         private val sales: SaleWriter,
         private val orders: OrderWriter,
-        deviceBinding: DeviceBinding,
+        private val deviceBinding: DeviceBinding,
+        /** What helps to fill the address. */
+        val lookups: AddressLookups,
     ) : ViewModel() {
         private val cartState = MutableStateFlow(decodeCart(handle.get<String>(CART_KEY)))
         private val customerState = MutableStateFlow(handle.get<String>(CUSTOMER_KEY).orEmpty())
         private val searchState = MutableStateFlow("")
         private val typeState = MutableStateFlow<String?>(null)
         private val deliveryState = MutableStateFlow(false)
-        private val addressState = MutableStateFlow("")
+        private val addressState = MutableStateFlow(AddressForm())
         private val paymentState = MutableStateFlow<PaymentMethod?>(null)
         private val submittingState = MutableStateFlow(false)
         private val resultState = MutableStateFlow<SellResult?>(null)
@@ -78,7 +81,7 @@ class SellViewModel
         val search: StateFlow<String> = searchState.asStateFlow()
         val typeId: StateFlow<String?> = typeState.asStateFlow()
         val isDelivery: StateFlow<Boolean> = deliveryState.asStateFlow()
-        val address: StateFlow<String> = addressState.asStateFlow()
+        val address: StateFlow<AddressForm> = addressState.asStateFlow()
         val payment: StateFlow<PaymentMethod?> = paymentState.asStateFlow()
         val submitting: StateFlow<Boolean> = submittingState.asStateFlow()
         val result: StateFlow<SellResult?> = resultState.asStateFlow()
@@ -102,7 +105,7 @@ class SellViewModel
 
         val canCreateOrder: StateFlow<Boolean> =
             combine(canSell, canGenerateOrder, deliveryState, addressState) { sell, orders, delivery, address ->
-                sell && orders && (!delivery || addressIsValid(address))
+                sell && orders && (!delivery || address.complete)
             }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
         private val appliedSearch =
@@ -132,13 +135,15 @@ class SellViewModel
             handle[CUSTOMER_KEY] = text
         }
 
+        /** A new address starts in the city of the establishment. */
         fun setDelivery(value: Boolean) {
+            if (value && addressState.value == AddressForm()) {
+                addressState.value = AddressForm.at(deviceBinding.current.value?.place)
+            }
             deliveryState.value = value
         }
 
-        fun setAddress(text: String) {
-            addressState.value = text.take(MAX_DELIVERY_ADDRESS)
-        }
+        fun editAddress(change: (AddressForm) -> AddressForm) = addressState.update(change)
 
         fun setPayment(method: PaymentMethod?) {
             paymentState.value = method
@@ -186,7 +191,7 @@ class SellViewModel
             changeCart { emptyList() }
             setCustomerName("")
             deliveryState.value = false
-            addressState.value = ""
+            addressState.value = AddressForm()
             paymentState.value = null
         }
 
@@ -207,7 +212,8 @@ class SellViewModel
         fun createOrder() {
             if (!canCreateOrder.value) return
             submit(SellResult.ORDER_CREATED) { lines ->
-                orders.createOrder(lines, customerState.value, deliveryState.value, addressState.value)
+                val address = addressState.value.takeIf { deliveryState.value }?.details()
+                orders.createOrder(lines, customerState.value, deliveryState.value, null, address)
             }
         }
 
@@ -243,12 +249,6 @@ class SellViewModel
     }
 
 private fun CartLine.plusOne() = if (quantity >= MAX_QUANTITY) this else copy(quantity = quantity + 1)
-
-internal fun addressIsValid(address: String): Boolean =
-    address.trim().let {
-        it.isNotEmpty() &&
-            it.length <= MAX_DELIVERY_ADDRESS
-    }
 
 private fun decodeCart(raw: String?): List<CartLine> =
     raw

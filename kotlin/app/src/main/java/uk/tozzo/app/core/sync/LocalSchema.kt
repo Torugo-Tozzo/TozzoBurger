@@ -44,6 +44,7 @@ val localSchema: Schema =
                     Column.integer("is_open"),
                     Column.integer("is_delivery"),
                     Column.text("delivery_address"),
+                    Column.text("delivery_address_details"),
                     Column.text("delivery_started_at"),
                     Column.text("opened_at"),
                     Column.text("updated_at"),

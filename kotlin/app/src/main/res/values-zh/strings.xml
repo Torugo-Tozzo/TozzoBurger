@@ -509,13 +509,10 @@
     <string name="set_info_title">编辑商家信息</string>
     <string name="set_trade_name">商家名称</string>
     <string name="set_phone">电话</string>
-    <string name="set_zip">邮政编码</string>
     <string name="set_street">街道</string>
     <string name="set_number">门牌号</string>
     <string name="set_complement">地址补充</string>
     <string name="set_neighborhood">街区</string>
-    <string name="set_city">城市</string>
-    <string name="set_state">州</string>
     <string name="set_cnpj">税务识别号 (CNPJ)</string>
     <string name="set_info_save">保存信息</string>
     <string name="set_info_saved">商家信息已更新。</string>
@@ -580,4 +577,23 @@
     <string name="printer_continue">继续</string>
     <string name="receipt_locale">zh</string>
     <string name="printer_save_failed">无法保存打印机设置。</string>
+    <string name="address_zip">邮政编码</string>
+    <string name="address_zip_not_found">找不到此邮编，请手动填写地址。</string>
+    <string name="address_street">街道</string>
+    <string name="address_number">门牌号</string>
+    <string name="address_no_number">无门牌号</string>
+    <string name="address_neighborhood">街区</string>
+    <string name="address_neighborhood_hint">选填，但有助于找到正确的街道。</string>
+    <string name="address_complement">地址补充</string>
+    <string name="address_reference">参照物</string>
+    <string name="address_country">国家/地区</string>
+    <string name="address_state">州/省</string>
+    <string name="address_city">城市</string>
+    <string name="address_incomplete_place">店铺地址尚未填写完整。店主在“设置”中填写城市、州/省和国家/地区后，这里会自动填好。</string>
+    <string name="address_split">拆分为多个字段</string>
+    <string name="address_required">必填</string>
+    <string name="address_places_source">地点数据: Countries States Cities Database (ODbL)</string>
+    <string name="navigate">导航</string>
+    <string name="navigate_title">用以下应用打开地址</string>
+    <string name="rejection_delivery_address_incomplete">配送地址需要街道、城市和有效的国家/地区。</string>
 </resources>

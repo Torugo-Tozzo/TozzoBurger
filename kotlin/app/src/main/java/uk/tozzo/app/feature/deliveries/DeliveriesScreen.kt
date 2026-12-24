@@ -40,10 +40,13 @@ import uk.tozzo.app.core.data.OrderView
 import uk.tozzo.app.domain.ItemStatus
 import uk.tozzo.app.domain.Money
 import uk.tozzo.app.domain.PaymentMethod
+import uk.tozzo.app.domain.Place
+import uk.tozzo.app.domain.navigationQuery
 import uk.tozzo.app.feature.orders.dateTimeText
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.EmptyState
 import uk.tozzo.app.ui.components.LoadingState
+import uk.tozzo.app.ui.components.NavigateButton
 import uk.tozzo.app.ui.components.PaymentMethodSelector
 import uk.tozzo.app.ui.components.TozzoButton
 import uk.tozzo.app.ui.components.TozzoCard
@@ -61,6 +64,8 @@ data class DeliveriesUi(
     val assignTarget: OrderView?,
     val finishTarget: OrderView?,
     val error: DeliveryError?,
+    /** The establishment's city completes the address of an old order in the maps app. */
+    val place: Place? = null,
 )
 
 /** What the screen asks of the view model. */
@@ -88,7 +93,7 @@ fun DeliveriesRoute(
     val finishing by viewModel.finishTarget.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     DeliveriesScreen(
-        DeliveriesUi(board, drivers, viewModel.canManage, confirm, assign, finishing, error),
+        DeliveriesUi(board, drivers, viewModel.canManage, confirm, assign, finishing, error, viewModel.place),
         DeliveriesActions(
             onView = onView,
             onStart = viewModel::start,
@@ -160,7 +165,7 @@ fun DeliveriesScreen(
         ) {
             if (ui.canManage) item(key = "roster") { Roster(ui.drivers) }
             if (shown.isEmpty()) item(key = "empty") { EmptyState(stringResource(R.string.deliveries_empty)) }
-            items(shown, key = { it.id }) { DeliveryCard(it, stage, ui.canManage, actions) }
+            items(shown, key = { it.id }) { DeliveryCard(it, stage, ui, actions) }
             item(key = "end") { Box(Modifier.padding(bottom = 8.dp)) }
         }
     }
@@ -203,9 +208,10 @@ private fun Roster(drivers: List<Driver>) {
 private fun DeliveryCard(
     order: OrderView,
     stage: DeliveryStage,
-    canManage: Boolean,
+    ui: DeliveriesUi,
     actions: DeliveriesActions,
 ) {
+    val canManage = ui.canManage
     val locale = LocalLocale.current.platformLocale
     val notInformed = stringResource(R.string.common_not_informed)
     TozzoCard(modifier = Modifier.fillMaxWidth()) {
@@ -231,6 +237,7 @@ private fun DeliveryCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            navigationQuery(order.deliveryAddress, order.deliveryAddressDetails, ui.place)?.let { NavigateButton(it) }
             if (stage == DeliveryStage.WAITING) {
                 if (canManage) {
                     val hasDriver = order.driverId != null || order.externalDriverName != null

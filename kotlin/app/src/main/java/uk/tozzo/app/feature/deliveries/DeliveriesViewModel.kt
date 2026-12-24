@@ -50,6 +50,7 @@ class DeliveriesViewModel
         val canManage: Boolean = binding.current.value?.role != Role.DRIVER
 
         private val self = binding.current.value
+        val place = self?.place
 
         /** Null until the first read of the database. */
         val board: StateFlow<Map<DeliveryStage, List<OrderView>>?> =

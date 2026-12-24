@@ -40,14 +40,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import uk.tozzo.app.R
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.EditLine
 import uk.tozzo.app.domain.ItemStatus
 import uk.tozzo.app.domain.PaymentMethod
+import uk.tozzo.app.ui.components.AddressFields
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
+import uk.tozzo.app.ui.components.EditAddress
 import uk.tozzo.app.ui.components.LabeledCheckbox
 import uk.tozzo.app.ui.components.LoadingState
 import uk.tozzo.app.ui.components.MoneyText
+import uk.tozzo.app.ui.components.NavigateButton
 import uk.tozzo.app.ui.components.PaymentMethodSelector
 import uk.tozzo.app.ui.components.ProductPicker
 import uk.tozzo.app.ui.components.TozzoButton
@@ -87,6 +91,8 @@ fun OrderEditRoute(
                     onCustomer = viewModel::setCustomer,
                     onDelivery = viewModel::setDelivery,
                     onAddress = viewModel::setAddress,
+                    onEditAddress = viewModel::editAddress,
+                    onSplitAddress = viewModel::splitAddress,
                     onPayment = viewModel::setPayment,
                     onIncrease = viewModel::increase,
                     onDecrease = viewModel::decrease,
@@ -96,6 +102,7 @@ fun OrderEditRoute(
                     onClose = viewModel::close,
                     onDelete = viewModel::delete,
                 ),
+                viewModel.lookups,
             )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -142,6 +149,8 @@ data class OrderEditActions(
     val onCustomer: (String) -> Unit,
     val onDelivery: (Boolean) -> Unit,
     val onAddress: (String) -> Unit,
+    val onEditAddress: EditAddress,
+    val onSplitAddress: () -> Unit,
     val onPayment: (PaymentMethod?) -> Unit,
     val onIncrease: (String) -> Unit,
     val onDecrease: (String) -> Unit,
@@ -184,6 +193,7 @@ private fun OrderEditMessage.res(): Int =
 fun OrderEditScreen(
     state: OrderEditState,
     actions: OrderEditActions,
+    lookups: AddressLookups,
     modifier: Modifier = Modifier,
 ) {
     var confirmClose by rememberSaveable { mutableStateOf(false) }
@@ -215,16 +225,7 @@ fun OrderEditScreen(
             actions.onDelivery,
             enabled = !readOnly,
         )
-        if (state.isDelivery) {
-            TozzoTextField(
-                state.address,
-                actions.onAddress,
-                stringResource(R.string.cart_address),
-                error =
-                    if (state.address.isBlank() && !locked) stringResource(R.string.cart_address_required) else null,
-                enabled = !locked,
-            )
-        }
+        if (state.isDelivery) OrderAddress(state, actions, lookups, locked)
         Text(stringResource(R.string.orders_items), style = MaterialTheme.typography.titleMedium)
         state.lines.forEach { line ->
             LineRow(line, state, actions, readOnly)
@@ -297,6 +298,38 @@ fun OrderEditScreen(
             },
             onDismiss = { confirmDelete = false },
             destructive = true,
+        )
+    }
+}
+
+/** In fields; an old order shows its text, which can be split into them. Locked, only the text and the way there. */
+@Composable
+private fun OrderAddress(
+    state: OrderEditState,
+    actions: OrderEditActions,
+    lookups: AddressLookups,
+    locked: Boolean,
+) {
+    val form = state.form
+    if (form != null && !locked) {
+        AddressFields(form, actions.onEditAddress, lookups)
+        return
+    }
+    TozzoTextField(
+        state.address,
+        actions.onAddress,
+        stringResource(R.string.cart_address),
+        error = if (state.address.isBlank() && !locked) stringResource(R.string.cart_address_required) else null,
+        enabled = !locked,
+    )
+    if (locked) {
+        state.navigation?.let { NavigateButton(it, Modifier.fillMaxWidth()) }
+    } else {
+        TozzoButton(
+            stringResource(R.string.address_split),
+            actions.onSplitAddress,
+            Modifier.fillMaxWidth(),
+            variant = ButtonVariant.Outline,
         )
     }
 }

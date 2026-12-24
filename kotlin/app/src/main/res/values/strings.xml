@@ -511,13 +511,10 @@
     <string name="set_info_title">Edit Establishment Information</string>
     <string name="set_trade_name">Establishment name</string>
     <string name="set_phone">Phone</string>
-    <string name="set_zip">ZIP code</string>
     <string name="set_street">Street</string>
     <string name="set_number">Number</string>
     <string name="set_complement">Complement</string>
     <string name="set_neighborhood">Neighborhood</string>
-    <string name="set_city">City</string>
-    <string name="set_state">State</string>
     <string name="set_cnpj">Tax ID (CNPJ)</string>
     <string name="set_info_save">Save information</string>
     <string name="set_info_saved">Establishment information updated.</string>
@@ -582,4 +579,23 @@
     <string name="printer_continue">Continue</string>
     <string name="receipt_locale">en</string>
     <string name="printer_save_failed">Could not save the printer.</string>
+    <string name="address_zip">ZIP / postal code</string>
+    <string name="address_zip_not_found">We could not find this postal code. Type the address by hand.</string>
+    <string name="address_street">Street</string>
+    <string name="address_number">Number</string>
+    <string name="address_no_number">No number</string>
+    <string name="address_neighborhood">Neighborhood</string>
+    <string name="address_neighborhood_hint">Not required, but it helps to find the right street.</string>
+    <string name="address_complement">Address line 2</string>
+    <string name="address_reference">Landmark</string>
+    <string name="address_country">Country</string>
+    <string name="address_state">State / province</string>
+    <string name="address_city">City</string>
+    <string name="address_incomplete_place">The establishment has no complete address yet. Once the owner fills in the city, state and country in Settings, they come ready here.</string>
+    <string name="address_split">Split into fields</string>
+    <string name="address_required">Required</string>
+    <string name="address_places_source">Places: Countries States Cities Database (ODbL)</string>
+    <string name="navigate">Navigate</string>
+    <string name="navigate_title">Open the address in</string>
+    <string name="rejection_delivery_address_incomplete">The delivery address needs a street, a city and a valid country.</string>
 </resources>

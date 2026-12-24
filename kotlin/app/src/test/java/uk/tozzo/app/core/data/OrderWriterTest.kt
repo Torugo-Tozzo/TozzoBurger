@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.AddressDetails
 import uk.tozzo.app.domain.ItemStatus
 import uk.tozzo.app.domain.KitchenStage
 import uk.tozzo.app.domain.PaymentMethod
@@ -105,6 +106,25 @@ class OrderWriterTest {
             assertEquals(1L, row[2])
             assertEquals("Rua A, 10", row[3])
             assertNull(row[0])
+        }
+
+    @Test
+    fun theFieldsOfTheAddressAreKeptAndWriteItsText() =
+        runTest {
+            val details = AddressDetails("Rua A", "Santos", "BR", number = "10", state = "SP", reference = "portão")
+            val id = writer.createOrder(lines, null, true, null, details)
+            assertEquals("Rua A, 10, Santos - SP (portão)", column(id, "delivery_address"))
+            assertEquals(details, decodeAddress(column(id, "delivery_address_details")))
+
+            // Only the country changed: the text stays and the fields are written.
+            val abroad = details.copy(country = "PT")
+            writer.updateOrder(id, null, true, null, emptyList(), emptyList(), abroad)
+            assertEquals(abroad, decodeAddress(column(id, "delivery_address_details")))
+
+            // No longer a delivery: both go.
+            writer.updateOrder(id, null, false, null, emptyList(), emptyList(), abroad)
+            assertNull(column(id, "delivery_address"))
+            assertNull(column(id, "delivery_address_details"))
         }
 
     @Test

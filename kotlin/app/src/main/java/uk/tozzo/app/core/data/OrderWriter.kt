@@ -4,7 +4,9 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import uk.tozzo.app.core.network.ApiJson
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.AddressDetails
 import uk.tozzo.app.domain.DbTime
 import uk.tozzo.app.domain.ItemStatus
 import uk.tozzo.app.domain.Money
@@ -65,6 +67,7 @@ private data class OrderState(
     val delivering: Boolean,
     val customer: String,
     val address: String?,
+    val details: AddressDetails?,
 )
 
 private data class StoredItem(
@@ -122,9 +125,11 @@ class OrderWriter
             customerName: String?,
             isDelivery: Boolean,
             deliveryAddress: String?,
+            addressDetails: AddressDetails? = null,
         ): String {
             require(lines.isNotEmpty()) { "an order needs at least one item" }
-            val address = if (isDelivery) deliveryAddress.trimmedOrNull() else null
+            val details = addressDetails.takeIf { isDelivery }
+            val address = if (isDelivery) addressText(deliveryAddress, details) else null
             require(!isDelivery || address != null) { "a delivery needs an address" }
             require(address == null || address.length <= MAX_DELIVERY_ADDRESS) { "the address is too long" }
             val id = UUID.randomUUID().toString()
@@ -142,13 +147,15 @@ class OrderWriter
             val sellerId = binding.requireUserId()
             sql.writeTransaction { tx ->
                 tx.execute(
-                    "INSERT INTO orders (id, customer_name, is_open, is_delivery, delivery_address, opened_at, " +
-                        "updated_at, total, seller_id, items_json) VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO orders (id, customer_name, is_open, is_delivery, delivery_address, " +
+                        "delivery_address_details, opened_at, updated_at, total, seller_id, items_json) " +
+                        "VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)",
                     listOf(
                         id,
                         customerName.trimmedOrNull(),
                         if (isDelivery) 1 else 0,
                         address,
+                        details?.let(::encodeAddress),
                         now,
                         now,
                         Money.centsToDecimal(lines.totalCents()),
@@ -196,8 +203,10 @@ class OrderWriter
             deliveryAddress: String?,
             snapshot: List<EditLine>,
             lines: List<EditLine>,
+            addressDetails: AddressDetails? = null,
         ) {
-            val address = if (isDelivery) deliveryAddress.trimmedOrNull() else null
+            val details = addressDetails.takeIf { isDelivery }
+            val address = if (isDelivery) addressText(deliveryAddress, details) else null
             require(!isDelivery || address != null) { "a delivery needs an address" }
             require(address == null || address.length <= MAX_DELIVERY_ADDRESS) { "the address is too long" }
             require(lines.all { it.quantity in 1..MAX_LINE_QUANTITY }) { "a quantity must be from 1 to 10000" }
@@ -205,7 +214,8 @@ class OrderWriter
             val edit = LineEdit.of(snapshot, lines.map { if (it.id.isBlank()) it.copy(id = newId()) else it })
             val customer = customerName?.trim().orEmpty()
             val orderChanged = customer != state.customer || isDelivery != state.isDelivery || address != state.address
-            if (edit.isEmpty() && !orderChanged) return
+            val detailsChanged = details != state.details
+            if (edit.isEmpty() && !orderChanged && !detailsChanged) return
             val now = DbTime.format(clock.instant())
             sql.writeTransaction { tx ->
                 // Only what changed is written, so the queued op carries only that.
@@ -214,6 +224,10 @@ class OrderWriter
                 if (orderChanged) {
                     sets += listOf("customer_name = ?", "is_delivery = ?", "delivery_address = ?")
                     params.addAll(listOf(customer, if (isDelivery) 1 else 0, address))
+                }
+                if (detailsChanged) {
+                    sets += "delivery_address_details = ?"
+                    params.add(details?.let(::encodeAddress))
                 }
                 if (!edit.isEmpty()) {
                     val items = writeItems(tx, id, edit)
@@ -451,7 +465,8 @@ class OrderWriter
             val state =
                 sql
                     .getAll(
-                        "SELECT customer_name, is_open, is_delivery, delivery_address, delivery_started_at " +
+                        "SELECT customer_name, is_open, is_delivery, delivery_address, delivery_started_at, " +
+                            "delivery_address_details " +
                             "FROM orders WHERE id = ? AND deleted_at IS NULL",
                         listOf(id),
                     ) {
@@ -461,6 +476,7 @@ class OrderWriter
                             delivering = !it.string("delivery_started_at").isNullOrBlank(),
                             customer = it.string("customer_name").orEmpty().trim(),
                             address = it.string("delivery_address").trimmedOrNull(),
+                            details = decodeAddress(it.string("delivery_address_details")),
                         )
                     }.firstOrNull()
             checkNotNull(state) { "the order does not exist" }
@@ -559,6 +575,20 @@ class OrderWriter
                 )
             }
         }
+
+        /** With fields the text is written from them, as the server does; without, it is what was typed. */
+        private fun addressText(
+            typed: String?,
+            details: AddressDetails?,
+        ): String? =
+            details?.text(
+                binding.current.value
+                    ?.place
+                    ?.country,
+            ) ?: typed.trimmedOrNull()
+
+        private fun encodeAddress(details: AddressDetails) =
+            ApiJson.encodeToString(AddressDetails.serializer(), details)
 
         private fun newId() = UUID.randomUUID().toString()
 

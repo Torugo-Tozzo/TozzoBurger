@@ -21,16 +21,22 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.CatalogRepository
 import uk.tozzo.app.core.data.EditLine
 import uk.tozzo.app.core.data.MAX_DELIVERY_ADDRESS
 import uk.tozzo.app.core.data.OrderRepository
 import uk.tozzo.app.core.data.OrderView
 import uk.tozzo.app.core.data.OrderWriter
+import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.AddressForm
 import uk.tozzo.app.domain.ItemStatus
+import uk.tozzo.app.domain.MAX_ADDRESS_STREET
 import uk.tozzo.app.domain.PaymentMethod
+import uk.tozzo.app.domain.Place
 import uk.tozzo.app.domain.Product
 import uk.tozzo.app.domain.ProductType
+import uk.tozzo.app.domain.navigationQuery
 import uk.tozzo.app.feature.sell.MAX_QUANTITY
 import java.util.UUID
 import javax.inject.Inject
@@ -47,7 +53,11 @@ data class OrderEditState(
     val order: OrderView? = null,
     val customer: String = "",
     val isDelivery: Boolean = false,
+    /** The text of an old order, edited as it is while [form] is null. */
     val address: String = "",
+    /** The address in fields; null for an old order until the user splits its text. */
+    val form: AddressForm? = null,
+    val place: Place? = null,
     val lines: List<EditLine> = emptyList(),
     /** The items as the screen loaded them; "Salvar" writes what the user changed against these. */
     val snapshot: List<EditLine> = emptyList(),
@@ -69,9 +79,25 @@ data class OrderEditState(
             val stored = order ?: return false
             return customer.trim() != stored.customerName.orEmpty() ||
                 isDelivery != stored.isDelivery ||
-                (isDelivery && address.trim() != stored.deliveryAddress.orEmpty().trim()) ||
+                (isDelivery && addressChanged(stored)) ||
                 lines.map { it.key() } != snapshot.map { it.key() }
         }
+
+    private fun addressChanged(stored: OrderView) =
+        if (form == null) {
+            address.trim() != stored.deliveryAddress.orEmpty().trim()
+        } else {
+            form.details() != stored.deliveryAddressDetails
+        }
+
+    val addressComplete: Boolean get() = form?.complete ?: address.isNotBlank()
+
+    /** Where the maps app goes; null when the order is not a delivery. */
+    val navigation: String?
+        get() =
+            order
+                ?.takeIf { it.isDelivery }
+                ?.let { navigationQuery(it.deliveryAddress, it.deliveryAddressDetails, place) }
 
     private val editable: Boolean get() = loaded && order != null && !delivering && !readOnly
 
@@ -92,6 +118,14 @@ private fun EditLine.key() = Triple(id, productId, quantity)
 internal fun OrderView.toLines(): List<EditLine> =
     items.map { EditLine(it.id, it.productId, it.productName.orEmpty(), it.unitPriceCents, it.quantity) }
 
+/** The address in fields, unless the order only has the text of before they existed. */
+private fun OrderView.addressForm(place: Place?): AddressForm? =
+    when {
+        deliveryAddressDetails != null -> AddressForm.of(deliveryAddressDetails)
+        deliveryAddress.isNullOrBlank() -> AddressForm.at(place)
+        else -> null
+    }
+
 private const val SEARCH_DEBOUNCE_MS = 300L
 private const val STOP_TIMEOUT_MS = 5_000L
 private const val READ_LIMIT = 5000
@@ -111,6 +145,9 @@ class OrderEditViewModel
         orders: OrderRepository,
         catalog: CatalogRepository,
         private val writer: OrderWriter,
+        binding: DeviceBinding,
+        /** What helps to fill the address. */
+        val lookups: AddressLookups,
     ) : ViewModel() {
         private val orderId: String = checkNotNull(handle.get<String>(ORDER_ID_KEY)) { "no order id" }
         private val exitChannel = Channel<OrderEditExit>(Channel.BUFFERED)
@@ -118,7 +155,12 @@ class OrderEditViewModel
         private val searchState = MutableStateFlow("")
         private val typeState = MutableStateFlow<String?>(null)
         private val stateFlow =
-            MutableStateFlow(OrderEditState(readOnly = handle.get<Boolean>(READ_ONLY_KEY) == true))
+            MutableStateFlow(
+                OrderEditState(
+                    readOnly = handle.get<Boolean>(READ_ONLY_KEY) == true,
+                    place = binding.current.value?.place,
+                ),
+            )
 
         // Set before this device closes or deletes the order, so the order going away is not taken for a warning.
         private var leaving = false
@@ -164,6 +206,7 @@ class OrderEditViewModel
                         customer = order.customerName.orEmpty(),
                         isDelivery = order.isDelivery,
                         address = order.deliveryAddress.orEmpty(),
+                        form = order.addressForm(current.place),
                         lines = order.toLines(),
                         snapshot = order.toLines(),
                     )
@@ -181,6 +224,15 @@ class OrderEditViewModel
         fun setDelivery(value: Boolean) = stateFlow.update { it.copy(isDelivery = value) }
 
         fun setAddress(text: String) = stateFlow.update { it.copy(address = text.take(MAX_DELIVERY_ADDRESS)) }
+
+        fun editAddress(change: (AddressForm) -> AddressForm) =
+            stateFlow.update { it.copy(form = it.form?.let(change)) }
+
+        /** The old text goes to the street, to be cut into the other fields. */
+        fun splitAddress() =
+            stateFlow.update {
+                it.copy(form = AddressForm.at(it.place).copy(street = it.address.take(MAX_ADDRESS_STREET)))
+            }
 
         fun setPayment(method: PaymentMethod?) = stateFlow.update { it.copy(payment = method) }
 
@@ -254,12 +306,13 @@ class OrderEditViewModel
         fun save() {
             val s = stateFlow.value
             if (!s.canSave) return
-            if (s.isDelivery && s.address.isBlank()) {
+            if (s.isDelivery && !s.addressComplete) {
                 messageState.value = OrderEditMessage.ADDRESS_REQUIRED
                 return
             }
             run(OrderEditMessage.SAVE_FAILED, OrderEditExit.SAVED, goingAway = false) {
-                writer.updateOrder(orderId, s.customer, s.isDelivery, s.address, s.snapshot, s.lines)
+                val details = s.form?.takeIf { s.isDelivery }?.details()
+                writer.updateOrder(orderId, s.customer, s.isDelivery, s.address, s.snapshot, s.lines, details)
             }
         }
 

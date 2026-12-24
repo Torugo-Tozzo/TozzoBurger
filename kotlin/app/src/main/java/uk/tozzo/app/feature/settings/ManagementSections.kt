@@ -26,10 +26,12 @@ import uk.tozzo.app.domain.profileChoices
 import uk.tozzo.app.domain.weekHours
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.LabeledCheckbox
+import uk.tozzo.app.ui.components.PlaceFields
 import uk.tozzo.app.ui.components.TimeButton
 import uk.tozzo.app.ui.components.TozzoButton
 import uk.tozzo.app.ui.components.TozzoCard
 import uk.tozzo.app.ui.components.TozzoTextField
+import uk.tozzo.app.ui.components.ZipCodeField
 import uk.tozzo.app.ui.components.openWebPath
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -247,13 +249,13 @@ private fun Info(
         Text(stringResource(R.string.set_info_title), style = MaterialTheme.typography.titleMedium)
         field(info.tradeName, R.string.set_trade_name) { copy(tradeName = it) }
         field(info.phone, R.string.set_phone) { copy(phone = it) }
-        field(info.zipCode, R.string.set_zip) { copy(zipCode = it) }
+        val address = info.addressForm()
+        ZipCodeField(address.zipCode, address.country, viewModel::editAddress, viewModel.lookups)
         field(info.addressStreet, R.string.set_street) { copy(addressStreet = it) }
         field(info.addressNumber, R.string.set_number) { copy(addressNumber = it) }
         field(info.addressComplement, R.string.set_complement) { copy(addressComplement = it) }
         field(info.addressNeighborhood, R.string.set_neighborhood) { copy(addressNeighborhood = it) }
-        field(info.addressCity, R.string.set_city) { copy(addressCity = it) }
-        field(info.addressState, R.string.set_state) { copy(addressState = it) }
+        PlaceFields(address, viewModel::editAddress, viewModel.lookups)
         field(info.cnpj, R.string.set_cnpj) { copy(cnpj = it) }
         TozzoButton(
             stringResource(R.string.set_info_save),

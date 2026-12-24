@@ -168,6 +168,16 @@ class UploadMapperTest {
     }
 
     @Test
+    fun theAddressInFieldsGoesUpAsAnObject() {
+        val json = """{"street":"Rua A","city":"Santos","country":"BR","number":"1"}"""
+        val sent = dataOf(UploadMapper.toJson(order("PATCH", "delivery_address_details" to json), DEVICE))
+        assertEquals(JsonPrimitive("Santos"), sent["delivery_address_details"]!!.jsonObject["city"])
+
+        val cleared = dataOf(UploadMapper.toJson(order("PATCH", "delivery_address_details" to null), DEVICE))
+        assertEquals(JsonNull, cleared["delivery_address_details"])
+    }
+
+    @Test
     fun ordersPatchCarriesFullItemList() {
         val patch =
             order(

@@ -2,6 +2,9 @@ package uk.tozzo.app.core.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.SerializationException
+import uk.tozzo.app.core.network.ApiJson
+import uk.tozzo.app.domain.AddressDetails
 import uk.tozzo.app.domain.DbTime
 import uk.tozzo.app.domain.ItemStatus
 import uk.tozzo.app.domain.Money
@@ -36,6 +39,8 @@ data class OrderView(
     val items: List<OrderItemView>,
     /** Name of the internal driver, when the `users` row is known. */
     val driverName: String? = null,
+    /** Null for an order from before the address had fields, which has only [deliveryAddress]. */
+    val deliveryAddressDetails: AddressDetails? = null,
 )
 
 /** The filters of the list, as the user typed them; all optional, applied together. */
@@ -51,8 +56,9 @@ private const val ORDER_CAP = 2000
 // One row per item (an order without items still gives one row). The orders are capped in the sub-select,
 // so the cap never cuts an order in the middle of its items.
 private const val ORDERS_SQL =
-    "SELECT o.id, o.customer_name, o.is_delivery, o.delivery_address, o.delivery_started_at, o.opened_at, " +
-        "o.updated_at, o.driver_id, o.external_driver_name, o.external_driver_phone, u.name AS seller_name, " +
+    "SELECT o.id, o.customer_name, o.is_delivery, o.delivery_address, o.delivery_address_details, " +
+        "o.delivery_started_at, o.opened_at, o.updated_at, o.driver_id, o.external_driver_name, " +
+        "o.external_driver_phone, u.name AS seller_name, " +
         "d.name AS driver_name, " +
         "i.id AS item_id, i.product_id AS item_product_id, i.quantity AS item_quantity, i.status AS item_status, " +
         "i.unit_price AS item_price, p.name AS product_name, p.price AS product_price " +
@@ -61,6 +67,16 @@ private const val ORDERS_SQL =
         "LEFT JOIN products p ON p.id = i.product_id " +
         "WHERE o.id IN (SELECT id FROM orders WHERE is_open = 1 AND deleted_at IS NULL %s LIMIT ?) " +
         "ORDER BY o.id, i.id"
+
+/** An address that cannot be read counts as none: the order still has its text. */
+internal fun decodeAddress(json: String?): AddressDetails? =
+    json?.takeIf { it.isNotBlank() }?.let {
+        try {
+            ApiJson.decodeFromString(AddressDetails.serializer(), it)
+        } catch (_: SerializationException) {
+            null
+        }
+    }
 
 /** Open orders of the local database, with their items. */
 class OrderRepository
@@ -136,6 +152,7 @@ class OrderRepository
                     externalDriverPhone = head.externalDriverPhone,
                     items = items,
                     driverName = head.driverName,
+                    deliveryAddressDetails = decodeAddress(head.addressDetails),
                 )
             }
 
@@ -145,6 +162,7 @@ class OrderRepository
                 customer = row.string("customer_name"),
                 isDelivery = row.long("is_delivery") == 1L,
                 address = row.string("delivery_address"),
+                addressDetails = row.string("delivery_address_details"),
                 deliveryStartedAt = row.string("delivery_started_at"),
                 openedAt = row.string("opened_at"),
                 updatedAt = row.string("updated_at"),
@@ -168,6 +186,7 @@ class OrderRepository
             val customer: String?,
             val isDelivery: Boolean,
             val address: String?,
+            val addressDetails: String?,
             val deliveryStartedAt: String?,
             val openedAt: String?,
             val updatedAt: String?,

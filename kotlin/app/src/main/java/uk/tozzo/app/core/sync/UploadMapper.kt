@@ -61,6 +61,7 @@ object UploadMapper {
     private val IN_PREPARATION = ItemStatus.IN_PREPARATION.name
 
     // The other orders columns belong to the server (totals, dates, driver) and never go up.
+    private const val ADDRESS_DETAILS = "delivery_address_details"
     private val ORDER_WRITABLE = setOf("customer_name", "is_delivery", "delivery_address")
     private val TIMESTAMPS = setOf("sold_at", "printed_at")
 
@@ -144,6 +145,13 @@ object UploadMapper {
                 op.op == PATCH && delivery != null -> put("delivery", ApiJson.parseToJsonElement(delivery))
                 op.op == PUT || op.op == PATCH -> {
                     putColumns(ORDERS, values.filterKeys { it in ORDER_WRITABLE })
+                    // Kept as JSON text; the API takes the object. A new order without it says nothing.
+                    val address = values[ADDRESS_DETAILS] as? String
+                    if (address != null) {
+                        put(ADDRESS_DETAILS, ApiJson.parseToJsonElement(address).jsonObject)
+                    } else if (op.op == PATCH && ADDRESS_DETAILS in values) {
+                        put(ADDRESS_DETAILS, JsonNull)
+                    }
                     putItems(values, always = op.op == PUT)
                 }
             }

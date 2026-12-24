@@ -16,6 +16,9 @@ abstract class DataModule {
     @Binds
     abstract fun imageSource(impl: ContentResolverImageSource): ImageSource
 
+    @Binds
+    abstract fun addressLookups(impl: OnlineAddressLookups): AddressLookups
+
     companion object {
         @Provides
         fun clock(): Clock = Clock.systemUTC()
