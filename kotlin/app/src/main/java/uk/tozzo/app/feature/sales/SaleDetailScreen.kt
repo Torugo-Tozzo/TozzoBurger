@@ -31,6 +31,7 @@ import uk.tozzo.app.core.data.SaleLineView
 import uk.tozzo.app.core.data.SaleView
 import uk.tozzo.app.domain.Money
 import uk.tozzo.app.feature.orders.dateTimeText
+import uk.tozzo.app.feature.print.PrintSaleButton
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
 import uk.tozzo.app.ui.components.EmptyState
@@ -44,6 +45,7 @@ import uk.tozzo.app.ui.components.paymentMethodRes
 fun SaleDetailRoute(
     onExit: () -> Unit,
     viewModel: SaleDetailViewModel = hiltViewModel(),
+    printAction: @Composable (SaleView) -> Unit = { PrintSaleButton(it) },
 ) {
     val state by viewModel.sale.collectAsStateWithLifecycle()
     val cancelling by viewModel.cancelling.collectAsStateWithLifecycle()
@@ -54,7 +56,13 @@ fun SaleDetailRoute(
     when (val s = state) {
         SaleResultState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
         is SaleResultState.Loaded ->
-            SaleDetailScreen(s.sale, cancelling, failed, onCancel = { confirming = true })
+            SaleDetailScreen(
+                s.sale,
+                cancelling,
+                failed,
+                onCancel = { confirming = true },
+                printAction = printAction,
+            )
     }
     if (confirming) {
         ConfirmDialog(
@@ -78,6 +86,7 @@ fun SaleDetailScreen(
     cancelFailed: Boolean,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    printAction: @Composable (SaleView) -> Unit = {},
 ) {
     if (sale == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -103,6 +112,7 @@ fun SaleDetailScreen(
         }
         if (cancelFailed) Text(stringResource(R.string.sales_cancel_failed), color = MaterialTheme.colorScheme.error)
         if (!sale.isCancelled) {
+            printAction(sale)
             TozzoButton(
                 text = stringResource(if (cancelling) R.string.sales_cancelling else R.string.sales_cancel),
                 onClick = onCancel,

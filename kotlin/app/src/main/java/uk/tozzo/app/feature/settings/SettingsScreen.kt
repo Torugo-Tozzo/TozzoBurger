@@ -23,6 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.tozzo.app.BuildConfig
 import uk.tozzo.app.R
+import uk.tozzo.app.feature.print.PrinterSection
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
 import uk.tozzo.app.ui.components.TozzoButton
@@ -38,7 +39,10 @@ fun SettingsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.unbound.collect { onUnbound() } }
     LaunchedEffect(viewModel) { viewModel.signedOut.collect { onSignedOut() } }
-    SettingsScreen(state, BuildConfig.VERSION_NAME, viewModel::unbind, viewModel::signOut) { ManagementSections() }
+    SettingsScreen(state, BuildConfig.VERSION_NAME, viewModel::unbind, viewModel::signOut) {
+        PrinterSection()
+        ManagementSections()
+    }
 }
 
 @Composable

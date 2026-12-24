@@ -1,0 +1,28 @@
+
+      \u001b!0\u001bE\u0001TOZZO BURGER\u001bE\u0001\u001b!\u0000
+      
+------------- Información de la venta -------------
+
+      Número de venta: #5f0c2a9e-3b1d-4c55-9a52-0d7f6f1b2c3d
+      Cliente: João da Mesa 7
+      Fecha: 26/8/2026 a las 14:04:09
+      
+---------------- Artículos de la venta ----------------
+
+\u001bE1( 1 x ) X-Burger.......................32,50\u00a0BRL\u001bE0
+
+\u001bE1( 3 x ) Coca-Cola 350ml................18,90\u00a0BRL\u001bE0
+    \u001bE1Precio unitario: 6,30\u00a0BRL\u001bE0
+
+\u001bE1( 2 x ) Combo família com batata gr...1236,00\u00a0BRL\u001bE0
+    \u001bE1Precio unitario: 618,00\u00a0BRL\u001bE0
+
+
+---------------- Total de la cuenta ----------------
+
+\u001b!0\u001bE\u0001Total: 1287,40\u00a0BRL\u001bE\u0001\u001b!\u0000
+
+
+
+
+
