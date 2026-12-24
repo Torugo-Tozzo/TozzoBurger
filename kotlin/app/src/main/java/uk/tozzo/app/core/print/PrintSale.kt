@@ -57,7 +57,7 @@ class PrintSale
             text: String,
         ): PrintResult =
             try {
-                // UTF-8, like the React Native app.
+                // ASCII, except in Hindi and Chinese.
                 link.send(printer.address, text.toByteArray(Charsets.UTF_8))
                 record()
                 PrintResult.Sent

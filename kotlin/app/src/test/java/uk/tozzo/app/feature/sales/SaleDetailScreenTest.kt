@@ -124,7 +124,7 @@ class SaleDetailScreenTest {
         val receipt = link.sent.single().second
         assertTrue("Cliente: Mesa 10\n" in receipt)
         // The price of the sale (12.50), not today's price of the product (99.00).
-        assertTrue("Preço unitário: R$\u00a012,50" in receipt)
-        assertTrue("Total: R$\u00a025,00" in receipt)
+        assertTrue("Preco unitario: R$ 12,50" in receipt)
+        assertTrue("Total: R$ 25,00" in receipt)
     }
 }

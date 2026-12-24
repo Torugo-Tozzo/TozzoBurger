@@ -13,6 +13,7 @@ import java.time.ZoneId
 /**
  * Compares with the receipts of the React Native app: `src/test/resources/receipts` was written by running its
  * `hooks/formatarVendaImpressao.ts` with these same sales. Control characters, U+00A0 and U+202F are escaped there.
+ * The one difference is that this app prints no accents, so the comparison takes them out of the old receipt.
  */
 class ReceiptFormatterTest {
     private val zone = ZoneId.of("America/Sao_Paulo")
@@ -58,7 +59,7 @@ class ReceiptFormatterTest {
     @Test
     fun `a sale without a readable date still prints`() {
         val text = ReceiptFormatter.format(sale.copy(soldAt = null), labels("pt-BR"), PrinterWidth.MM_80, zone)
-        assertTrue("Data: Não informado\n" in text)
+        assertTrue("Data: Nao informado\n" in text)
     }
 
     @Test
@@ -68,10 +69,29 @@ class ReceiptFormatterTest {
         assertEquals(PrinterWidth.MM_58, PrinterWidth.fromLabel("58mm"))
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["pt-BR", "en", "es", "fr"])
+    fun `only ASCII reaches the printer`(tag: String) {
+        val text = ReceiptFormatter.format(sale, labels(tag), PrinterWidth.MM_80, zone)
+        assertTrue(text.all { it.code < 0x80 })
+        assertTrue("Joao da Mesa 7\n" in text)
+    }
+
+    @Test
+    fun `a name that changes length keeps the line at the paper width`() {
+        val line = ReceiptLine("Pão 🍔 ½", 1, 3250)
+        val text = ReceiptFormatter.format(sale.copy(lines = listOf(line)), labels("pt-BR"), PrinterWidth.MM_58, zone)
+        assertTrue("( 1 x ) Pao  1/2........R$ 32,50" in text)
+    }
+
     private fun assertReceipt(
         name: String,
         actual: String,
-    ) = assertEquals(File("src/test/resources/receipts/$name.txt").readText(), escape(actual))
+    ) {
+        val old = File("src/test/resources/receipts/$name.txt").readText().replace(Regex("""\\u(00a0|202f)"""), " ")
+        val keepScript = name.startsWith("hi") || name.startsWith("zh")
+        assertEquals(PrinterText.plain(old, keepScript), escape(actual))
+    }
 
     private fun escape(text: String): String =
         buildString {
