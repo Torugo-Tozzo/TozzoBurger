@@ -513,13 +513,10 @@
     <string name="set_info_title">Modifier les informations de l\'établissement</string>
     <string name="set_trade_name">Nom de l\'établissement</string>
     <string name="set_phone">Téléphone</string>
-    <string name="set_zip">Code postal</string>
     <string name="set_street">Rue</string>
     <string name="set_number">Numéro</string>
     <string name="set_complement">Complément</string>
     <string name="set_neighborhood">Quartier</string>
-    <string name="set_city">Ville</string>
-    <string name="set_state">État</string>
     <string name="set_cnpj">Identifiant fiscal (CNPJ)</string>
     <string name="set_info_save">Enregistrer les informations</string>
     <string name="set_info_saved">Informations de l\'établissement mises à jour.</string>
@@ -584,4 +581,23 @@
     <string name="printer_continue">Continuer</string>
     <string name="receipt_locale">fr</string>
     <string name="printer_save_failed">Impossible d’enregistrer l’imprimante.</string>
+    <string name="address_zip">Code postal</string>
+    <string name="address_zip_not_found">Code postal introuvable. Saisissez l\'adresse à la main.</string>
+    <string name="address_street">Rue</string>
+    <string name="address_number">Numéro</string>
+    <string name="address_no_number">Sans numéro</string>
+    <string name="address_neighborhood">Quartier</string>
+    <string name="address_neighborhood_hint">Facultatif, mais aide à trouver la bonne rue.</string>
+    <string name="address_complement">Complément</string>
+    <string name="address_reference">Point de repère</string>
+    <string name="address_country">Pays</string>
+    <string name="address_state">État / province</string>
+    <string name="address_city">Ville</string>
+    <string name="address_incomplete_place">L\'adresse de l\'établissement est incomplète. Dès que le propriétaire renseigne la ville, l\'état et le pays dans les Paramètres, ils sont préremplis ici.</string>
+    <string name="address_split">Répartir dans les champs</string>
+    <string name="address_required">Obligatoire</string>
+    <string name="address_places_source">Lieux: Countries States Cities Database (ODbL)</string>
+    <string name="navigate">Itinéraire</string>
+    <string name="navigate_title">Ouvrir l\'adresse dans</string>
+    <string name="rejection_delivery_address_incomplete">L\'adresse de livraison doit avoir une rue, une ville et un pays valide.</string>
 </resources>

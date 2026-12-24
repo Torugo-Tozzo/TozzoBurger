@@ -1,5 +1,10 @@
 package uk.tozzo.app.feature.deliveries
 
+import android.app.Application
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -7,6 +12,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.content.IntentCompat
+import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,10 +22,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import uk.tozzo.app.core.data.DeliveryRepository
 import uk.tozzo.app.core.data.OrderWriter
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.Place
 import uk.tozzo.app.domain.Role
 import uk.tozzo.app.testing.MemoryStore
 import uk.tozzo.app.testing.RobolectricSql
@@ -69,7 +78,7 @@ class DeliveriesScreenTest {
 
     private fun show(role: Role = Role.MANAGER) {
         val binding = DeviceBinding(MemoryStore())
-        runBlocking { binding.save(foodOwnerBinding(role)) }
+        runBlocking { binding.save(foodOwnerBinding(role).copy(place = Place("Santos", "SP", "BR"))) }
         val viewModel =
             DeliveriesViewModel(DeliveryRepository(sql), OrderWriter(sql, binding, Clock.systemUTC()), binding)
         rule.setContent { TozzoTheme { DeliveriesRoute(onView = { viewed += it }, viewModel = viewModel) } }
@@ -112,6 +121,35 @@ class DeliveriesScreenTest {
         rule.onNodeWithText("Ver pedido").performClick()
 
         assertEquals(listOf("abcdef123"), viewed)
+    }
+
+    @Test
+    fun aDriverNavigatesToTheAddress() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        show(Role.DRIVER)
+
+        // Without a maps app, the site.
+        rule.onNodeWithText("Navegar").performClick()
+        val query = Uri.encode("Rua A, 10, Santos - SP, Brazil")
+        val site = shadowOf(app).nextStartedActivity
+        assertEquals("https://www.google.com/maps/dir/?api=1&destination=$query", site.dataString)
+
+        val maps = ComponentName("com.example.maps", "Maps")
+        shadowOf(app.packageManager).run {
+            addActivityIfNotPresent(maps)
+            addIntentFilterForActivity(
+                maps,
+                IntentFilter(Intent.ACTION_VIEW).apply {
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                    addDataScheme("geo")
+                },
+            )
+        }
+        rule.onNodeWithText("Navegar").performClick()
+        val chooser = shadowOf(app).nextStartedActivity
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        val target = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)
+        assertEquals("geo:0,0?q=$query", target?.dataString)
     }
 
     @Test

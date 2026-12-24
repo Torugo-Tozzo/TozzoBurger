@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.tozzo.app.R
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.ApiCache
 import uk.tozzo.app.core.data.HoursBlock
 import uk.tozzo.app.core.data.StaffCalendar
@@ -24,14 +25,17 @@ import uk.tozzo.app.core.network.toApiProblem
 import uk.tozzo.app.core.session.DeviceBinding
 import uk.tozzo.app.core.session.ProfileRefresher
 import uk.tozzo.app.core.sync.Connectivity
+import uk.tozzo.app.domain.AddressForm
 import uk.tozzo.app.domain.BusinessModule
 import uk.tozzo.app.domain.BusinessProfile
 import uk.tozzo.app.domain.DayHours
 import uk.tozzo.app.domain.Role
+import uk.tozzo.app.domain.defaultCountry
 import uk.tozzo.app.domain.toBlocks
 import uk.tozzo.app.domain.toggleModule
 import uk.tozzo.app.domain.toggleProfile
 import uk.tozzo.app.ui.adminMessage
+import java.util.Locale
 import javax.inject.Inject
 
 private const val CACHE_KEY = "establishment"
@@ -66,7 +70,18 @@ private fun EstablishmentView.form() =
         addressNeighborhood = address.neighborhood.orEmpty(),
         addressCity = address.city.orEmpty(),
         addressState = address.state.orEmpty(),
+        addressCountry = address.country?.takeIf { it.isNotBlank() } ?: defaultCountry(Locale.getDefault()),
         cnpj = cnpj.orEmpty(),
+    )
+
+internal fun UpdateEstablishmentRequest.addressForm() =
+    AddressForm(
+        street = addressStreet,
+        neighborhood = addressNeighborhood,
+        zipCode = zipCode,
+        city = addressCity,
+        state = addressState,
+        country = addressCountry,
     )
 
 /** The parts of the settings that talk to the server: read offline from the last answer, written online. */
@@ -81,6 +96,8 @@ class ManagementViewModel
         private val profile: ProfileRefresher,
         binding: DeviceBinding,
         connectivity: Connectivity,
+        /** What helps to fill the address. */
+        val lookups: AddressLookups,
     ) : ViewModel() {
         val role = binding.current.value?.role
         val online: StateFlow<Boolean> = connectivity.online
@@ -135,6 +152,20 @@ class ManagementViewModel
 
         fun editInfo(change: (UpdateEstablishmentRequest) -> UpdateEstablishmentRequest) =
             ui.update { it.copy(info = it.info?.let(change)) }
+
+        /** The address of the establishment through the same fields an order uses. */
+        fun editAddress(change: (AddressForm) -> AddressForm) =
+            editInfo { info ->
+                val form = change(info.addressForm())
+                info.copy(
+                    zipCode = form.zipCode,
+                    addressStreet = form.street,
+                    addressNeighborhood = form.neighborhood,
+                    addressCity = form.city,
+                    addressState = form.state,
+                    addressCountry = form.country,
+                )
+            }
 
         fun saveInfo() {
             val info = ui.value.info?.takeIf { role == Role.OWNER && it.tradeName.isNotBlank() } ?: return

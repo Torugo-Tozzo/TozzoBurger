@@ -32,6 +32,8 @@ object NetworkModule {
     private const val READ_TIMEOUT_SECONDS = 30L
     private const val CALL_TIMEOUT_SECONDS = 60L
     private const val UPLOAD_CALL_TIMEOUT_SECONDS = 180L
+    private const val VIA_CEP_TIMEOUT_SECONDS = 8L
+    private const val VIA_CEP_URL = "https://viacep.com.br/"
 
     @Provides
     @Singleton
@@ -80,6 +82,16 @@ object NetworkModule {
     @Provides
     @Singleton
     fun adminApi(retrofit: Retrofit): AdminApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun placesApi(retrofit: Retrofit): PlacesApi = retrofit.create()
+
+    /** Another site: a client without auth, so only the postal code reaches it. */
+    @Provides
+    @Singleton
+    fun viaCepApi(): ViaCepApi =
+        apiRetrofit(VIA_CEP_URL, baseClient().callTimeout(VIA_CEP_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()).create()
 
     @Provides
     @Singleton

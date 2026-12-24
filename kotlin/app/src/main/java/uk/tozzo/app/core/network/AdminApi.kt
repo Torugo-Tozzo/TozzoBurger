@@ -61,6 +61,7 @@ data class Address(
     val neighborhood: String? = null,
     val city: String? = null,
     val state: String? = null,
+    val country: String? = null,
 )
 
 /** Null limits are unlimited. */
@@ -99,6 +100,8 @@ data class UpdateEstablishmentRequest(
     val addressNeighborhood: String,
     val addressCity: String,
     val addressState: String,
+    /** ISO 3166-1 alpha-2, or blank. */
+    val addressCountry: String,
     val cnpj: String,
 )
 

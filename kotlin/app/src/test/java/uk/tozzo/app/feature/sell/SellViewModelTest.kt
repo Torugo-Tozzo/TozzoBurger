@@ -15,16 +15,19 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import uk.tozzo.app.core.data.AddressLookups
 import uk.tozzo.app.core.data.CartLine
 import uk.tozzo.app.core.data.CatalogRepository
 import uk.tozzo.app.core.data.OrderWriter
 import uk.tozzo.app.core.data.SaleWriter
 import uk.tozzo.app.core.session.Binding
 import uk.tozzo.app.core.session.DeviceBinding
+import uk.tozzo.app.domain.AddressForm
 import uk.tozzo.app.domain.BusinessModule
 import uk.tozzo.app.domain.BusinessProfile
 import uk.tozzo.app.domain.EstablishmentModules
 import uk.tozzo.app.domain.PaymentMethod
+import uk.tozzo.app.domain.Place
 import uk.tozzo.app.domain.Product
 import uk.tozzo.app.testing.MemoryStore
 import uk.tozzo.app.testing.RobolectricSql
@@ -52,7 +55,7 @@ class SellViewModelTest {
 
     private suspend fun viewModel(
         handle: SavedStateHandle = SavedStateHandle(),
-        binding: Binding = foodOwnerBinding(),
+        binding: Binding = foodOwnerBinding().copy(place = Place("São Paulo", "SP", "BR")),
     ): SellViewModel {
         val deviceBinding = DeviceBinding(MemoryStore())
         deviceBinding.save(binding)
@@ -63,6 +66,7 @@ class SellViewModelTest {
             SaleWriter(sql, deviceBinding, clock),
             OrderWriter(sql, deviceBinding, clock),
             deviceBinding,
+            AddressLookups.None,
         )
     }
 
@@ -178,11 +182,18 @@ class SellViewModelTest {
             val vm = viewModel()
             vm.add(burger)
             vm.setDelivery(true)
-            vm.setAddress("Rua A, 10")
+            // It starts in the city of the establishment, and another can be typed.
+            assertEquals("São Paulo", vm.address.value.city)
+            vm.editAddress { it.copy(street = "Rua A", number = "10", city = "Osasco") }
 
             vm.createOrder()
 
             assertEquals(1, count("orders"))
+            assertEquals(
+                "Rua A, 10, Osasco - SP",
+                sql.getAll("SELECT delivery_address FROM orders", emptyList()) { it.string("delivery_address") }[0],
+            )
+            assertEquals(AddressForm(), vm.address.value)
             assertEquals(1, count("order_items"))
             assertTrue(vm.cart.value.isEmpty())
             assertEquals(SellResult.ORDER_CREATED, vm.result.value)
@@ -194,7 +205,7 @@ class SellViewModelTest {
             val vm = viewModel()
             vm.add(burger)
             vm.setDelivery(true)
-            vm.setAddress("   ")
+            vm.editAddress { it.copy(street = "Rua A") }
 
             assertFalse(vm.canCreateOrder.value)
             vm.createOrder()

@@ -35,6 +35,7 @@ private val MESSAGES: Map<String, Int> =
         codes(R.string.rejection_order_not_ready, "ORDER_NOT_READY", "NOT_READY")
         // Delivery
         codes(R.string.rejection_delivery_address, "DELIVERY_ADDRESS_REQUIRED", "DELIVERY_ADDRESS_TOO_LONG")
+        codes(R.string.rejection_delivery_address_incomplete, "DELIVERY_ADDRESS_INCOMPLETE", "COUNTRY_INVALID")
         codes(R.string.rejection_delivery_started, "DELIVERY_ALREADY_STARTED")
         codes(R.string.rejection_delivery_not_started, "DELIVERY_NOT_STARTED")
         codes(

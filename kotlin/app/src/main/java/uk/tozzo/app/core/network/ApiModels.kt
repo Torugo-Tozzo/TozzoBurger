@@ -58,6 +58,9 @@ data class MeEstablishment(
     val businessProfiles: List<String>?,
     val visibleModules: List<String>?,
     val preferencesRevision: Int,
+    val city: String? = null,
+    val state: String? = null,
+    val country: String? = null,
 )
 
 @Serializable

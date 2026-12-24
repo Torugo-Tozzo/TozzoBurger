@@ -32,6 +32,14 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
+    <!-- "Navegar" checks that some maps app opens an address before it asks which one. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+    </queries>
+
     <application
         android:name=".TozzoApp"
         android:allowBackup="false"

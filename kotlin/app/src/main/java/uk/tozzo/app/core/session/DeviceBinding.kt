@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import uk.tozzo.app.core.network.ApiJson
 import uk.tozzo.app.domain.EstablishmentModules
+import uk.tozzo.app.domain.Place
 import uk.tozzo.app.domain.Role
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,6 +22,8 @@ data class Binding(
     val establishmentName: String,
     val modules: EstablishmentModules,
     val plan: String,
+    /** Where the establishment is; a new delivery starts there. */
+    val place: Place = Place(),
 )
 
 /** Keeps the [Binding] in the [SecureStore] (as JSON) and exposes the current one. */
