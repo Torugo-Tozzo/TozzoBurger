@@ -1,0 +1,24 @@
+
+      \u001b!0\u001bE\u0001TOZZO BURGER\u001bE\u0001\u001b!\u0000
+      
+------------- Informações da venda -------------
+
+      Número da venda: #5f0c2a9e-3b1d-4c55-9a52-0d7f6f1b2c3d
+      Cliente: Não informado
+      Data: 05/01/2026 às 00:00:00
+      
+---------------- Itens da venda ----------------
+
+\u001bE1( 1 x ) AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...R$\u00a05,00\u001bE0
+
+\u001bE1( 1 x ) BBBBBBBBBBBBBBBBBBBBBBBBBBB......R$\u00a05,00\u001bE0
+
+
+---------------- Total da conta ----------------
+
+\u001b!0\u001bE\u0001Total: R$\u00a010,00\u001bE\u0001\u001b!\u0000
+
+
+
+
+

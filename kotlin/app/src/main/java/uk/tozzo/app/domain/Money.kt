@@ -33,13 +33,16 @@ object Money {
     /** Digits typed into a price field, as cents ("1250" -> 1250), like `centsFromInput` of the web. */
     fun centsFromInput(typed: String): Long = typed.filter { it in '0'..'9' }.toLongOrNull() ?: 0L
 
-    /** BRL, written the way [locale] writes currency. */
+    /** BRL, written the way [locale] writes currency; [grouping] false leaves out the thousands separator. */
     fun format(
         cents: Long,
         locale: Locale,
+        grouping: Boolean = true,
     ): String =
         NumberFormat
             .getCurrencyInstance(locale)
-            .apply { currency = BRL }
-            .format(BigDecimal.valueOf(cents, CENT_SCALE))
+            .apply {
+                currency = BRL
+                if (!grouping) isGroupingUsed = false
+            }.format(BigDecimal.valueOf(cents, CENT_SCALE))
 }
