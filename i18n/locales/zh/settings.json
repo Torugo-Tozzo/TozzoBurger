@@ -20,8 +20,8 @@
     "title": "套餐",
     "tiers": {
       "FREE": "免费",
-      "PAGO": "付费",
-      "PAGO_LEGADO": "旧版付费",
+      "PAGO": "Pro",
+      "PAGO_LEGADO": "旧版 Pro",
       "ENTERPRISE": "企业版"
     },
     "printsToday": "今日打印 {{count}}/{{limit}} 次",

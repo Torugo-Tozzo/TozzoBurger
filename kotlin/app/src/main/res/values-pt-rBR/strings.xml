@@ -502,8 +502,8 @@
     <string name="set_plan_title">Plano e uso</string>
     <string name="set_plan_current">Plano atual</string>
     <string name="set_plan_free">Free</string>
-    <string name="set_plan_paid">Pago</string>
-    <string name="set_plan_legacy">Pago (preço legado)</string>
+    <string name="set_plan_paid">Pro</string>
+    <string name="set_plan_legacy">Pro (preço legado)</string>
     <string name="set_plan_enterprise">Enterprise</string>
     <string name="set_prints_today">Impressões hoje</string>
     <string name="set_reports_month">Relatórios este mês</string>

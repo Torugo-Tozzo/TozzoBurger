@@ -20,8 +20,8 @@
     "title": "प्लान",
     "tiers": {
       "FREE": "मुफ़्त",
-      "PAGO": "पेड",
-      "PAGO_LEGADO": "लीगेसी पेड",
+      "PAGO": "Pro",
+      "PAGO_LEGADO": "लीगेसी Pro",
       "ENTERPRISE": "एंटरप्राइज़"
     },
     "printsToday": "आज {{count}}/{{limit}} प्रिंट",
