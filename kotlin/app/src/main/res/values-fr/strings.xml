@@ -502,8 +502,8 @@
     <string name="set_plan_title">Plan et utilisation</string>
     <string name="set_plan_current">Plan actuel</string>
     <string name="set_plan_free">Gratuit</string>
-    <string name="set_plan_paid">Payant</string>
-    <string name="set_plan_legacy">Payant (ancien prix)</string>
+    <string name="set_plan_paid">Pro</string>
+    <string name="set_plan_legacy">Pro (ancien prix)</string>
     <string name="set_plan_enterprise">Enterprise</string>
     <string name="set_prints_today">Impressions aujourd\'hui</string>
     <string name="set_reports_month">Rapports ce mois-ci</string>

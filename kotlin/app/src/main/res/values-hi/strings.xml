@@ -500,8 +500,8 @@
     <string name="set_plan_title">योजना और उपयोग</string>
     <string name="set_plan_current">वर्तमान योजना</string>
     <string name="set_plan_free">Free</string>
-    <string name="set_plan_paid">Pago</string>
-    <string name="set_plan_legacy">Pago (पुरानी कीमत)</string>
+    <string name="set_plan_paid">Pro</string>
+    <string name="set_plan_legacy">Pro (पुरानी कीमत)</string>
     <string name="set_plan_enterprise">Enterprise</string>
     <string name="set_prints_today">आज के प्रिंट</string>
     <string name="set_reports_month">इस महीने की रिपोर्ट</string>
