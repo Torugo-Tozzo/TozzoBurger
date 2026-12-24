@@ -120,6 +120,10 @@ class ModulesTest {
         assertFalse(canAccessModule(DRIVER, KITCHEN))
         assertTrue(canAccessModule(DRIVER, DELIVERIES))
         assertFalse(canAccessModule(EMPLOYEE, REPORTS))
+        // The printer is there; the list of devices stays with the OWNER and the MANAGER.
+        assertTrue(canAccessModule(EMPLOYEE, DEVICES))
+        assertFalse(canAccessModule(COOK, DEVICES))
+        assertFalse(canAccessModule(DRIVER, DEVICES))
         assertTrue(canAccessModule(OWNER, REPORTS))
         assertFalse(canAccessModule(CUSTOMER, ORDERS))
         assertFalse(canAccessModule(Role.parse("UNKNOWN"), SALES))

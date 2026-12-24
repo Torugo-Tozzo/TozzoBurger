@@ -92,7 +92,6 @@ fun canAccessModule(
         Role.DRIVER -> module == BusinessModule.DELIVERIES
         Role.OWNER, Role.MANAGER, Role.EMPLOYEE ->
             when (module) {
-                BusinessModule.DEVICES -> role == Role.OWNER || role == Role.MANAGER
                 BusinessModule.REPORTS -> role != Role.EMPLOYEE
                 else -> true
             }

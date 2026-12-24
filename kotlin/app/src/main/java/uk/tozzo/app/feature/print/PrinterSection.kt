@@ -24,7 +24,7 @@ import uk.tozzo.app.ui.components.TozzoButton
 import uk.tozzo.app.ui.components.TozzoCard
 import uk.tozzo.app.ui.components.TypeChip
 
-/** The printer of this device, in Settings. */
+/** The printer of this device, in Devices. */
 @Composable
 fun PrinterSection(viewModel: PrinterViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()

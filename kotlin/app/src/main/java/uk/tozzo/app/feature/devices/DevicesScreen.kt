@@ -1,10 +1,9 @@
 package uk.tozzo.app.feature.devices
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import uk.tozzo.app.R
 import uk.tozzo.app.core.network.ListedDevice
 import uk.tozzo.app.domain.DbTime
+import uk.tozzo.app.feature.print.PrinterSection
 import uk.tozzo.app.ui.components.ButtonVariant
 import uk.tozzo.app.ui.components.ConfirmDialog
 import uk.tozzo.app.ui.components.TozzoButton
@@ -44,42 +44,43 @@ private fun seen(value: String?): String? =
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).format(it.atZone(ZoneId.systemDefault()))
     }
 
+/** The printer of this device, for every role that opens the screen, and the establishment's devices. */
 @Composable
 fun DevicesRoute(viewModel: DevicesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val online by viewModel.online.collectAsStateWithLifecycle()
+    DevicesScreen(state, online, viewModel.canList, viewModel.canRemove, viewModel::remove) { PrinterSection() }
+}
+
+@Composable
+fun DevicesScreen(
+    state: DevicesUiState,
+    online: Boolean,
+    canList: Boolean,
+    canRemove: Boolean,
+    onRemove: (String) -> Unit,
+    printer: @Composable () -> Unit,
+) {
     var removing by remember { mutableStateOf<ListedDevice?>(null) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
-        if (!online) Text(stringResource(R.string.admin_offline))
-        state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        val devices = state.devices ?: return@Column
-        if (devices.isEmpty()) Text(stringResource(R.string.dev_empty))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(devices, key = { it.id }) { device ->
-                val own = device.id == state.thisDevice
-                TozzoCard(Modifier.fillMaxWidth()) {
-                    Text(
-                        deviceName(device.info) ?: stringResource(R.string.dev_unknown),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(device.lastUserName ?: stringResource(R.string.dev_unknown))
-                    Text(
-                        "${stringResource(R.string.dev_last_seen)}: " +
-                            (seen(device.lastSeen) ?: stringResource(R.string.dev_never)),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    if (own) {
-                        Text(stringResource(R.string.dev_this), style = MaterialTheme.typography.labelMedium)
-                    } else if (viewModel.canRemove) {
-                        TozzoButton(
-                            stringResource(R.string.dev_remove),
-                            { removing = device },
-                            variant = ButtonVariant.Destructive,
-                            enabled = online && !state.busy,
-                        )
-                    }
-                }
-            }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item { printer() }
+        if (!canList) return@LazyColumn
+        if (!online) item { Text(stringResource(R.string.admin_offline)) }
+        state.error?.let { item { Text(stringResource(it), color = MaterialTheme.colorScheme.error) } }
+        val devices = state.devices ?: return@LazyColumn
+        if (devices.isEmpty()) item { Text(stringResource(R.string.dev_empty)) }
+        items(devices, key = { it.id }) { device ->
+            DeviceCard(
+                device,
+                own = device.id == state.thisDevice,
+                canRemove = canRemove,
+                enabled = online && !state.busy,
+                onRemove = { removing = device },
+            )
         }
     }
     removing?.let { device ->
@@ -89,10 +90,42 @@ fun DevicesRoute(viewModel: DevicesViewModel = hiltViewModel()) {
             confirmText = stringResource(R.string.dev_remove),
             onConfirm = {
                 removing = null
-                viewModel.remove(device.id)
+                onRemove(device.id)
             },
             onDismiss = { removing = null },
             destructive = true,
         )
+    }
+}
+
+@Composable
+private fun DeviceCard(
+    device: ListedDevice,
+    own: Boolean,
+    canRemove: Boolean,
+    enabled: Boolean,
+    onRemove: () -> Unit,
+) {
+    TozzoCard(Modifier.fillMaxWidth()) {
+        Text(
+            deviceName(device.info) ?: stringResource(R.string.dev_unknown),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(device.lastUserName ?: stringResource(R.string.dev_unknown))
+        Text(
+            "${stringResource(R.string.dev_last_seen)}: " +
+                (seen(device.lastSeen) ?: stringResource(R.string.dev_never)),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (own) {
+            Text(stringResource(R.string.dev_this), style = MaterialTheme.typography.labelMedium)
+        } else if (canRemove) {
+            TozzoButton(
+                stringResource(R.string.dev_remove),
+                onRemove,
+                variant = ButtonVariant.Destructive,
+                enabled = enabled,
+            )
+        }
     }
 }
