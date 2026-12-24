@@ -42,19 +42,26 @@ class DevicesViewModel
         binding: DeviceBinding,
         connectivity: Connectivity,
     ) : ViewModel() {
+        private val role = binding.current.value?.role
+
+        /** The API gives the list to the OWNER and the MANAGER; the others only get the printer here. */
+        val canList = role == Role.OWNER || role == Role.MANAGER
+
         /** The API gives the removal to the OWNER only. */
-        val canRemove = binding.current.value?.role == Role.OWNER
+        val canRemove = role == Role.OWNER
         val online: StateFlow<Boolean> = connectivity.online
         private val ui = MutableStateFlow(DevicesUiState())
         val state: StateFlow<DevicesUiState> = ui.asStateFlow()
         private val serializer = ListSerializer(ListedDevice.serializer())
 
         init {
-            viewModelScope.launch {
-                val id = identity.id()
-                val saved = cache.read(CACHE_KEY, serializer)
-                ui.update { it.copy(thisDevice = id, devices = saved) }
-                connectivity.online.collect { if (it) load() }
+            if (canList) {
+                viewModelScope.launch {
+                    val id = identity.id()
+                    val saved = cache.read(CACHE_KEY, serializer)
+                    ui.update { it.copy(thisDevice = id, devices = saved) }
+                    connectivity.online.collect { if (it) load() }
+                }
             }
         }
 
