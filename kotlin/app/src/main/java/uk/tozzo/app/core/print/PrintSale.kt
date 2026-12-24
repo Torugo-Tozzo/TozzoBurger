@@ -41,19 +41,30 @@ class PrintSale
             labels: ReceiptLabels,
         ): PrintResult {
             val settings = store.settings.first()
-            val printer = settings.printer ?: return PrintResult.NoPrinter
-            if (limitReached()) return PrintResult.LimitReached
-            val text = ReceiptFormatter.format(sale.toReceipt(labels), labels, settings.width, ZoneId.systemDefault())
+            val printer = settings.printer
+            return when {
+                printer == null -> PrintResult.NoPrinter
+                limitReached() -> PrintResult.LimitReached
+                else -> {
+                    val zone = ZoneId.systemDefault()
+                    send(printer, ReceiptFormatter.format(sale.toReceipt(labels), labels, settings.width, zone))
+                }
+            }
+        }
+
+        private suspend fun send(
+            printer: BluetoothPrinter,
+            text: String,
+        ): PrintResult =
             try {
                 // UTF-8, like the React Native app.
                 link.send(printer.address, text.toByteArray(Charsets.UTF_8))
+                record()
+                PrintResult.Sent
             } catch (e: PrinterException) {
                 Log.w("PrintSale", "The receipt was not printed", e)
-                return PrintResult.Failed(e.error)
+                PrintResult.Failed(e.error)
             }
-            record()
-            return PrintResult.Sent
-        }
 
         private suspend fun limitReached(): Boolean {
             val plan = binding.current.value?.plan ?: FREE_PLAN

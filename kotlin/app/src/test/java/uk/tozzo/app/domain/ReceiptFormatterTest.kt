@@ -76,7 +76,7 @@ class ReceiptFormatterTest {
     private fun escape(text: String): String =
         buildString {
             text.forEach {
-                if ((it < ' ' && it != '\n') || it == '\u00a0' || it == '\u202f') {
+                if (it != '\n' && (it < ' ' || it in "\u00a0\u202f")) {
                     append("\\u%04x".format(it.code))
                 } else {
                     append(it)

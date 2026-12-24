@@ -107,20 +107,19 @@ internal class GattSession(
         if (!confirms) delay(DRAIN_MS)
     }
 
+    @Suppress("DEPRECATION") // The only write there is up to Android 12.
     private fun writeChunk(
         target: BluetoothGattCharacteristic,
         chunk: ByteArray,
         type: Int,
     ): Boolean {
         val open = gatt ?: return false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return open.writeCharacteristic(target, chunk, type) == BluetoothStatusCodes.SUCCESS
-        }
-        @Suppress("DEPRECATION")
-        return with(target) {
-            writeType = type
-            value = chunk
-            open.writeCharacteristic(this)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            open.writeCharacteristic(target, chunk, type) == BluetoothStatusCodes.SUCCESS
+        } else {
+            target.writeType = type
+            target.value = chunk
+            open.writeCharacteristic(target)
         }
     }
 

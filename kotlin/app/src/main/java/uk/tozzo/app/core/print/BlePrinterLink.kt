@@ -109,7 +109,7 @@ class BlePrinterLink
         /** Up to Android 11 a scan finds nothing, without an error, while the location is off. */
         private fun locationIsOff(): Boolean {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return false
-            val location = context.getSystemService(LocationManager::class.java) ?: return false
-            return !LocationManagerCompat.isLocationEnabled(location)
+            val location = context.getSystemService(LocationManager::class.java)
+            return location != null && !LocationManagerCompat.isLocationEnabled(location)
         }
     }

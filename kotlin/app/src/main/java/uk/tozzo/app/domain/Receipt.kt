@@ -14,11 +14,11 @@ enum class PrinterWidth(
     val label: String,
     val columns: Int,
 ) {
-    MM_44("44mm", 24),
-    MM_58("58mm", 32),
-    MM_76("76mm", 42),
-    MM_80("80mm", 48),
-    MM_110("110mm", 64),
+    MM_44("44mm", columns = 24),
+    MM_58("58mm", columns = 32),
+    MM_76("76mm", columns = 42),
+    MM_80("80mm", columns = 48),
+    MM_110("110mm", columns = 64),
     ;
 
     companion object {
