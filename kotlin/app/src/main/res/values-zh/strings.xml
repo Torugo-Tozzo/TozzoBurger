@@ -498,8 +498,8 @@
     <string name="set_plan_title">方案与使用情况</string>
     <string name="set_plan_current">当前方案</string>
     <string name="set_plan_free">免费</string>
-    <string name="set_plan_paid">付费</string>
-    <string name="set_plan_legacy">付费（旧价格）</string>
+    <string name="set_plan_paid">Pro</string>
+    <string name="set_plan_legacy">Pro（旧价格）</string>
     <string name="set_plan_enterprise">企业版</string>
     <string name="set_prints_today">今日打印</string>
     <string name="set_reports_month">本月报告</string>

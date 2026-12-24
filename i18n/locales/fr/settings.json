@@ -20,8 +20,8 @@
     "title": "Forfait",
     "tiers": {
       "FREE": "Gratuit",
-      "PAGO": "Payant",
-      "PAGO_LEGADO": "Payant legacy",
+      "PAGO": "Pro",
+      "PAGO_LEGADO": "Pro legacy",
       "ENTERPRISE": "Entreprise"
     },
     "printsToday": "{{count}}/{{limit}} impressions aujourd'hui",

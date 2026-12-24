@@ -20,8 +20,8 @@
     "title": "Plan",
     "tiers": {
       "FREE": "Free",
-      "PAGO": "Paid",
-      "PAGO_LEGADO": "Legacy paid",
+      "PAGO": "Pro",
+      "PAGO_LEGADO": "Legacy Pro",
       "ENTERPRISE": "Enterprise"
     },
     "printsToday": "{{count}}/{{limit}} prints today",

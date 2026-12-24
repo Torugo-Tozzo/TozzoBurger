@@ -20,8 +20,8 @@
     "title": "Plan",
     "tiers": {
       "FREE": "Gratis",
-      "PAGO": "Pago",
-      "PAGO_LEGADO": "Pago legado",
+      "PAGO": "Pro",
+      "PAGO_LEGADO": "Pro legado",
       "ENTERPRISE": "Enterprise"
     },
     "printsToday": "{{count}}/{{limit}} impresiones hoy",
