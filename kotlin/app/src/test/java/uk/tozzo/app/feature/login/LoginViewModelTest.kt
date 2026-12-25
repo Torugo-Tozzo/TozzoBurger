@@ -119,6 +119,13 @@ class LoginViewModelTest {
     }
 
     @Test
+    fun `google closing the picker by itself is a failure, not a cancellation`() {
+        assertEquals(GoogleIdToken.Unavailable, cancellationOf("[16] Account reauth failed."))
+        assertEquals(GoogleIdToken.Cancelled, cancellationOf("activity is cancelled by the user."))
+        assertEquals(GoogleIdToken.Cancelled, cancellationOf(null))
+    }
+
+    @Test
     fun passwordIsNotTrimmed() {
         val vm = viewModel(LoginResult.InvalidCredentials)
         vm.submit()

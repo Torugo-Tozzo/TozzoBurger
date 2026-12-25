@@ -38,11 +38,18 @@ suspend fun requestGoogleIdToken(activity: Context): GoogleIdToken {
         } else {
             GoogleIdToken.Unavailable
         }
-    } catch (_: GetCredentialCancellationException) {
-        GoogleIdToken.Cancelled
+    } catch (e: GetCredentialCancellationException) {
+        cancellationOf(e.message)
     } catch (_: GetCredentialException) {
         GoogleIdToken.Unavailable
     } catch (_: GoogleIdTokenParsingException) {
         GoogleIdToken.Unavailable
     }
 }
+
+/**
+ * Google reports "[16] Account reauth failed." as a cancellation too: it closes the picker after the account is
+ * chosen when it does not accept this app, so that one must not pass in silence.
+ */
+internal fun cancellationOf(message: String?): GoogleIdToken =
+    if (message?.contains("reauth", ignoreCase = true) == true) GoogleIdToken.Unavailable else GoogleIdToken.Cancelled
