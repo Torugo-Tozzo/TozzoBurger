@@ -24,6 +24,11 @@
     <string name="login_submit">Entrar</string>
     <string name="login_create_account">Criar conta</string>
     <string name="login_forgot_password">Esqueci a senha</string>
+    <string name="login_google">Continuar com o Google</string>
+    <string name="login_google_terms">Ao continuar com o Google, você aceita os Termos de Uso e a Política de Privacidade.</string>
+    <string name="login_terms">Termos de Uso</string>
+    <string name="login_privacy">Política de Privacidade</string>
+    <string name="login_error_google">Não foi possível entrar com o Google. Tente de novo ou use e-mail e senha.</string>
     <string name="login_error_required">Informe seu e-mail e sua senha.</string>
     <string name="login_error_credentials">E-mail ou senha incorretos.</string>
     <string name="login_error_email_not_verified">Confirme seu e-mail antes de entrar.</string>
@@ -126,7 +131,6 @@
     <string name="notice_device_limit_title">Limite de aparelhos atingido</string>
     <string name="notice_payment_title">Pagamento pendente</string>
     <string name="notice_payment_message">Regularize o pagamento do plano no site para continuar usando o Tozzo neste aparelho.</string>
-    <string name="notice_open_plan">Ver planos no site</string>
     <string name="settings_logout_hint">Sair mantém este aparelho vinculado e os dados guardados. Só o mesmo usuário consegue entrar de novo.</string>
     <string name="nav_more_options">Mais opções</string>
     <string name="catalog_burger">Hambúrguer</string>
@@ -509,7 +513,7 @@
     <string name="set_reports_month">Relatórios este mês</string>
     <string name="set_unlimited">Ilimitado</string>
     <string name="set_devices_used">Dispositivos em uso</string>
-    <string name="set_upgrade">Fazer upgrade</string>
+    <string name="set_plan_web">Para mudar de plano, acesse o site do Tozzo pelo navegador.</string>
     <string name="set_info_title">Editar Informações do Estabelecimento</string>
     <string name="set_trade_name">Nome do estabelecimento</string>
     <string name="set_phone">Telefone</string>
@@ -562,7 +566,7 @@
     <string name="printer_connected_as">Impressora conectada: %1$s</string>
     <string name="printer_paper_width">Largura do papel</string>
     <string name="printer_sent">Conta enviada para impressão.</string>
-    <string name="printer_limit_reached">Seu plano Free permite até 30 impressões por dia. Faça upgrade nas Configurações para imprimir sem limite.</string>
+    <string name="printer_limit_reached">Seu plano Free permite até 30 impressões por dia. Para imprimir sem limite, mude de plano no site do Tozzo.</string>
     <string name="receipt_sale_info">Informações da venda</string>
     <string name="receipt_sale_number">Número da venda</string>
     <string name="receipt_customer">Cliente</string>

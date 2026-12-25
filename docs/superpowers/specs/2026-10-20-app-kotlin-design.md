@@ -198,6 +198,7 @@ Critérios, medidos no emulador `Pixel_7_Pro` e, antes do primeiro APK, num apar
 Seguem o plano de 2026-10-10 sem mudança:
 - **Impressão Bluetooth ESC/POS:** a impressora escolhida é configuração **do aparelho** (DataStore), não sincroniza; a tabela `TB_PRINTERS` do baseline não é usada pela API Go. Portar `useBLE.ts`, `hooks/formatarVendaImpressao.ts` e `constants/printerWidths.ts`; mesmo cupom, testes de snapshot com os cupons do RN; permissões por versão do Android; `print_logs` sobe pelo sync; cota FREE de 30 por dia. Funcionamento físico só vale com teste em impressora real.
 - **Atualização do APK** via `latest.json` no R2, conferindo o SHA-256 antes de instalar e bloqueando abaixo de `minSupportedVersionCode`.
+- **Atualização (2026-12-25):** o usuário decidiu não reaproveitar a chave do EAS; o app novo não instala por cima do RN. Ver [Publicação na Play Store](../../publicacao-play-store.md#chave).
 - **Mesmo `applicationId`** (`com.torugotozzo.TozzoUk`) e a **mesma chave do EAS**, que o usuário baixa antes do primeiro APK; `versionCode` acima do último do RN; aviso para sincronizar o RN antes de atualizar.
 
 ## Ordem de trabalho

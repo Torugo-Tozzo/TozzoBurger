@@ -70,17 +70,33 @@ class LoginViewModel
                 return
             }
             _state.update { it.copy(loading = true, error = null, notice = null) }
+            viewModelScope.launch { finish(loginService.login(email, password)) }
+        }
+
+        /** [requestToken] opens Google's account picker; closing it just leaves the login screen as it was. */
+        fun submitGoogle(requestToken: suspend () -> GoogleIdToken) {
+            if (_state.value.loading) return
+            _state.update { it.copy(loading = true, error = null, notice = null) }
             viewModelScope.launch {
-                val result = loginService.login(email, password)
-                if (result is LoginResult.Success) loggedInEvents.send(Unit)
-                _state.update { it.copy(loading = false, error = result.errorText(), notice = result.notice()) }
+                when (val token = requestToken()) {
+                    is GoogleIdToken.Token -> finish(loginService.loginWithGoogle(token.value))
+                    GoogleIdToken.Cancelled -> _state.update { it.copy(loading = false) }
+                    GoogleIdToken.Unavailable ->
+                        _state.update { it.copy(loading = false, error = UiText(R.string.login_error_google)) }
+                }
             }
+        }
+
+        private suspend fun finish(result: LoginResult) {
+            if (result is LoginResult.Success) loggedInEvents.send(Unit)
+            _state.update { it.copy(loading = false, error = result.errorText(), notice = result.notice()) }
         }
     }
 
 private fun LoginResult.errorText(): UiText? =
     when (this) {
         LoginResult.InvalidCredentials -> UiText(R.string.login_error_credentials)
+        LoginResult.GoogleRefused -> UiText(R.string.login_error_google)
         LoginResult.EmailNotVerified -> UiText(R.string.login_error_email_not_verified)
         is LoginResult.OtherUserBound -> UiText(R.string.login_error_other_user, listOf(userName))
         LoginResult.UnsentDataOfUnknownUser -> UiText(R.string.login_error_unsent_data)

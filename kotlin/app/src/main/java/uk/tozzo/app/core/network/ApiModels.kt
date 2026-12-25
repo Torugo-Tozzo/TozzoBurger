@@ -20,6 +20,15 @@ data class LoginRequest(
     val deviceName: String?,
 )
 
+/** [termsAccepted] only counts when the sign-in creates the account; the login screen says so by the button. */
+@Serializable
+data class GoogleLoginRequest(
+    val idToken: String,
+    val client: String = "android",
+    val deviceName: String?,
+    val termsAccepted: Boolean = true,
+)
+
 @Serializable
 data class RefreshRequest(
     val refreshToken: String,

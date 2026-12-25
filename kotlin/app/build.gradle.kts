@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,18 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+// The release key, never in Git: kotlin/keystore.properties (see docs/publicacao-play-store.md) or, in a CI, the
+// same names in the environment. Without one the release build still works, unsigned.
+val signing =
+    Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use(::load)
+    }
+
+fun signingValue(name: String): String? = signing.getProperty(name) ?: System.getenv(name)
+
+val releaseKeystore = signingValue("TOZZO_KEYSTORE_FILE")
+
 android {
     namespace = "uk.tozzo.app"
     compileSdk = 37
@@ -16,12 +30,30 @@ android {
         applicationId = "com.torugotozzo.TozzoUk"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Goes up with every upload to the Play Store; starts above the old React Native app's.
+        versionCode = 100
+        versionName = "3.0.0"
         buildConfigField("String", "API_BASE_URL", "\"https://dev-api.tozzo.uk\"")
         buildConfigField("String", "WEB_BASE_URL", "\"https://dev.tozzo.uk\"")
         // R2_PUBLIC_URL of the dev API: the public base of the product images (Media.URL joins it with the key).
         buildConfigField("String", "MEDIA_BASE_URL", "\"https://media-dev.tozzo.uk\"")
+        // The web client ID, the audience the API checks in the ID token. Public by nature (the website ships it).
+        buildConfigField(
+            "String",
+            "GOOGLE_WEB_CLIENT_ID",
+            "\"344765290986-k2pdrbu5g90hi2b2bpr84olbe3q8nrak.apps.googleusercontent.com\"",
+        )
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystore)
+                storePassword = signingValue("TOZZO_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("TOZZO_KEY_ALIAS")
+                keyPassword = signingValue("TOZZO_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -29,6 +61,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -76,6 +109,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)

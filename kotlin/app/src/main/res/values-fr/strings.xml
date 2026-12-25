@@ -24,6 +24,11 @@
     <string name="login_submit">Se connecter</string>
     <string name="login_create_account">Créer un compte</string>
     <string name="login_forgot_password">Mot de passe oublié</string>
+    <string name="login_google">Continuer avec Google</string>
+    <string name="login_google_terms">En continuant avec Google, vous acceptez les Conditions d\'utilisation et la Politique de confidentialité.</string>
+    <string name="login_terms">Conditions d\'utilisation</string>
+    <string name="login_privacy">Confidentialité</string>
+    <string name="login_error_google">Connexion avec Google impossible. Réessayez ou utilisez votre e-mail et votre mot de passe.</string>
     <string name="login_error_required">Saisissez votre e-mail et votre mot de passe.</string>
     <string name="login_error_credentials">E-mail ou mot de passe incorrect.</string>
     <string name="login_error_email_not_verified">Vérifiez votre e-mail avant de vous connecter.</string>
@@ -126,7 +131,6 @@
     <string name="notice_device_limit_title">Limite d\'appareils atteinte</string>
     <string name="notice_payment_title">Paiement en attente</string>
     <string name="notice_payment_message">Réglez le paiement du forfait sur le site pour continuer à utiliser Tozzo sur cet appareil.</string>
-    <string name="notice_open_plan">Voir les forfaits sur le site</string>
     <string name="settings_logout_hint">Se déconnecter garde cet appareil lié et ses données enregistrées. Seul le même utilisateur peut se reconnecter.</string>
     <string name="nav_more_options">Plus d\'options</string>
     <string name="catalog_burger">Hamburger</string>
@@ -509,7 +513,7 @@
     <string name="set_reports_month">Rapports ce mois-ci</string>
     <string name="set_unlimited">Illimité</string>
     <string name="set_devices_used">Appareils utilisés</string>
-    <string name="set_upgrade">Améliorer le plan</string>
+    <string name="set_plan_web">Pour changer de forfait, rendez-vous sur le site de Tozzo dans le navigateur.</string>
     <string name="set_info_title">Modifier les informations de l\'établissement</string>
     <string name="set_trade_name">Nom de l\'établissement</string>
     <string name="set_phone">Téléphone</string>
@@ -562,7 +566,7 @@
     <string name="printer_connected_as">Imprimante connectée : %1$s</string>
     <string name="printer_paper_width">Largeur du papier</string>
     <string name="printer_sent">Reçu envoyé à l’imprimante.</string>
-    <string name="printer_limit_reached">Votre forfait Free permet jusqu’à 30 impressions par jour. Passez à une offre supérieure dans les paramètres pour imprimer sans limite.</string>
+    <string name="printer_limit_reached">Votre forfait Free permet jusqu’à 30 impressions par jour. Pour imprimer sans limite, changez de forfait sur le site de Tozzo.</string>
     <string name="receipt_sale_info">Informations sur la vente</string>
     <string name="receipt_sale_number">Numéro de vente</string>
     <string name="receipt_customer">Client</string>

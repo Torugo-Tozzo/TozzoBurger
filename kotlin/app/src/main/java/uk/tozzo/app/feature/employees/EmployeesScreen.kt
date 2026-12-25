@@ -20,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -36,7 +35,6 @@ import uk.tozzo.app.ui.components.ConfirmDialog
 import uk.tozzo.app.ui.components.TozzoButton
 import uk.tozzo.app.ui.components.TozzoCard
 import uk.tozzo.app.ui.components.TozzoTextField
-import uk.tozzo.app.ui.components.openWebPath
 
 private fun roleLabel(role: Role) =
     when (role) {
@@ -50,11 +48,10 @@ private fun roleLabel(role: Role) =
 
 @Composable
 fun EmployeesRoute(viewModel: EmployeesViewModel = hiltViewModel()) {
-    val context = LocalContext.current
     if (viewModel.blocked) {
         Column(Modifier.fillMaxSize().padding(16.dp), Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.rep_plan_required))
-            TozzoButton(stringResource(R.string.notice_open_web), { context.openWebPath("/plan") })
+            Text(stringResource(R.string.set_plan_web))
         }
         return
     }

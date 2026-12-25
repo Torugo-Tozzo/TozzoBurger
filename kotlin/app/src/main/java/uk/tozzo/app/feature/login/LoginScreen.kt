@@ -37,6 +37,7 @@ fun LoginRoute(
     onNotice: (Notice) -> Unit,
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.loggedIn.collect { onLoggedIn() } }
     LaunchedEffect(state.notice) {
@@ -45,7 +46,9 @@ fun LoginRoute(
             viewModel.dismissNotice()
         }
     }
-    LoginScreen(state, viewModel::onEmail, viewModel::onPassword, viewModel::submit)
+    LoginScreen(state, viewModel::onEmail, viewModel::onPassword, viewModel::submit) {
+        viewModel.submitGoogle { requestGoogleIdToken(context) }
+    }
 }
 
 @Composable
@@ -54,8 +57,8 @@ fun LoginScreen(
     onEmail: (String) -> Unit,
     onPassword: (String) -> Unit,
     onSubmit: () -> Unit,
+    onGoogle: () -> Unit = {},
 ) {
-    val context = LocalContext.current
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -82,18 +85,41 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 loading = state.loading,
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TozzoButton(
-                    text = stringResource(R.string.login_create_account),
-                    onClick = { context.openWebPath("/register") },
-                    variant = ButtonVariant.Ghost,
-                )
-                TozzoButton(
-                    text = stringResource(R.string.login_forgot_password),
-                    onClick = { context.openWebPath("/forgot-password") },
-                    variant = ButtonVariant.Ghost,
-                )
-            }
+            LinkRow(
+                R.string.login_create_account to "/register",
+                R.string.login_forgot_password to "/forgot-password",
+            )
+            TozzoButton(
+                text = stringResource(R.string.login_google),
+                onClick = onGoogle,
+                modifier = Modifier.fillMaxWidth(),
+                variant = ButtonVariant.Outline,
+                enabled = !state.loading,
+            )
+            Text(
+                stringResource(R.string.login_google_terms),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            LinkRow(
+                R.string.login_terms to "/termos",
+                R.string.login_privacy to "/privacidade",
+            )
+        }
+    }
+}
+
+/** Buttons that open a page of the website, one at each end. */
+@Composable
+private fun LinkRow(vararg links: Pair<Int, String>) {
+    val context = LocalContext.current
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        links.forEach { (label, path) ->
+            TozzoButton(
+                text = stringResource(label),
+                onClick = { context.openWebPath(path) },
+                variant = ButtonVariant.Ghost,
+            )
         }
     }
 }

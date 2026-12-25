@@ -49,34 +49,19 @@ fun NoticeScreen(
                                 onClick = onBackToLogin,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                        Notice.EstablishmentDeleted ->
+                        // Google Play does not let the app link to where the plan is paid; the message says where.
+                        Notice.EstablishmentDeleted, is Notice.DeviceLimitReached, Notice.PaymentRequired ->
                             TozzoButton(
                                 text = stringResource(R.string.action_ok),
                                 onClick = onBackToLogin,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                        is Notice.DeviceLimitReached, Notice.PaymentRequired -> {
-                            TozzoButton(
-                                text = stringResource(R.string.notice_open_plan),
-                                onClick = { context.openWebPath(PLAN_PATH) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            TozzoButton(
-                                text = stringResource(R.string.action_ok),
-                                onClick = onBackToLogin,
-                                modifier = Modifier.fillMaxWidth(),
-                                variant = ButtonVariant.Outline,
-                            )
-                        }
                     }
                 }
             }
         }
     }
 }
-
-/** The website's plan selection page (`/plan` in the web router). */
-private const val PLAN_PATH = "/plan"
 
 @Composable
 private fun Notice.texts(): Pair<String, String> =

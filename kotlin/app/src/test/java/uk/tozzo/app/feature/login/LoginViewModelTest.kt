@@ -38,6 +38,11 @@ class LoginViewModelTest {
             calls += email to password
             return result.await()
         }
+
+        override suspend fun loginWithGoogle(idToken: String): LoginResult {
+            calls += "google" to idToken
+            return result.await()
+        }
     }
 
     private var login = FakeLogin()
@@ -90,6 +95,30 @@ class LoginViewModelTest {
     }
 
     @Test
+    fun `google token signs in`() =
+        runTest {
+            val vm = viewModel(LoginResult.Success(binding))
+            vm.loggedIn.test {
+                vm.submitGoogle { GoogleIdToken.Token("id-token") }
+                awaitItem()
+            }
+            assertEquals(listOf("google" to "id-token"), login.calls)
+            assertFalse(vm.state.value.loading)
+        }
+
+    @Test
+    fun `closing the google picker changes nothing and a failure is explained`() {
+        val vm = viewModel()
+        vm.submitGoogle { GoogleIdToken.Cancelled }
+        assertNull(vm.state.value.error)
+        assertFalse(vm.state.value.loading)
+        vm.submitGoogle { GoogleIdToken.Unavailable }
+        assertEquals(UiText(R.string.login_error_google), vm.state.value.error)
+        assertFalse(vm.state.value.loading)
+        assertTrue(login.calls.isEmpty())
+    }
+
+    @Test
     fun passwordIsNotTrimmed() {
         val vm = viewModel(LoginResult.InvalidCredentials)
         vm.submit()
@@ -116,6 +145,7 @@ class LoginViewModelTest {
     @Test
     fun `errors map to strings`() {
         assertError(LoginResult.InvalidCredentials, UiText(R.string.login_error_credentials))
+        assertError(LoginResult.GoogleRefused, UiText(R.string.login_error_google))
         assertError(LoginResult.EmailNotVerified, UiText(R.string.login_error_email_not_verified))
         assertError(LoginResult.UnsentDataOfUnknownUser, UiText(R.string.login_error_unsent_data))
         assertError(LoginResult.Offline, UiText(R.string.login_error_offline))

@@ -62,7 +62,7 @@ fun ManagementSections(viewModel: ManagementViewModel = hiltViewModel()) {
             Text(stringResource(R.string.set_data_description), style = MaterialTheme.typography.bodySmall)
             TozzoButton(
                 stringResource(R.string.set_data_web),
-                { context.openWebPath("/dashboard/settings") },
+                { context.openWebPath("/excluir-conta") },
                 Modifier.fillMaxWidth(),
                 variant = ButtonVariant.Outline,
             )
@@ -94,7 +94,6 @@ private fun Plan(
     view: EstablishmentView,
     owner: Boolean,
 ) {
-    val context = LocalContext.current
     val unlimited = stringResource(R.string.set_unlimited)
     val free = view.plan == "FREE"
 
@@ -109,12 +108,8 @@ private fun Plan(
         Line(R.string.set_reports_month, usage(view.usage.reportsThisMonth, view.limits.reportsPerMonth))
         Line(R.string.set_devices_used, view.usage.devices.toString())
         if (owner && free) {
-            TozzoButton(
-                stringResource(R.string.set_upgrade),
-                { context.openWebPath("/plan") },
-                Modifier.fillMaxWidth(),
-                variant = ButtonVariant.Outline,
-            )
+            // Text only: Google Play does not let the app link to where the plan is paid.
+            Text(stringResource(R.string.set_plan_web), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

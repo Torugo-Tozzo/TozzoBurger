@@ -11,6 +11,11 @@ interface AuthApi {
         @Body body: LoginRequest,
     ): SessionBody
 
+    @POST("/v1/auth/google")
+    suspend fun google(
+        @Body body: GoogleLoginRequest,
+    ): SessionBody
+
     @POST("/v1/auth/refresh")
     suspend fun refresh(
         @Body body: RefreshRequest,
