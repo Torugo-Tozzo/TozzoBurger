@@ -173,7 +173,11 @@ class SessionRepository
             return failure
         }
 
-        private suspend fun registerDevice(): LoginResult? =
+        /**
+         * After an unbind the id still belongs to the establishment of the last user, and the API refuses it in
+         * another one. Without a binding the local data is already empty, so the device just takes a new id.
+         */
+        private suspend fun registerDevice(mayRenew: Boolean = deviceBinding.current.value == null): LoginResult? =
             try {
                 val info = DeviceInfo(deviceInfo.model, deviceInfo.androidVersion, deviceInfo.appVersion)
                 deviceApi.register(RegisterDeviceRequest(deviceIdentity.id(), info))
@@ -183,7 +187,9 @@ class SessionRepository
             } catch (e: IOException) {
                 failureResult(e)
             } catch (e: HttpException) {
-                failureResult(e)
+                val failure = failureResult(e)
+                val foreign = (failure as? LoginResult.Failed)?.problem?.code == "DEVICE_FOREIGN"
+                if (mayRenew && foreign && deviceIdentity.renew()) registerDevice(mayRenew = false) else failure
             }
 
         private suspend fun saveBinding(

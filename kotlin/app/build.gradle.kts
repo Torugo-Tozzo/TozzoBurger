@@ -31,7 +31,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // Goes up with every upload to the Play Store; starts above the old React Native app's.
-        versionCode = 100
+        versionCode = 101
         versionName = "3.0.0"
         buildConfigField("String", "API_BASE_URL", "\"https://dev-api.tozzo.uk\"")
         buildConfigField("String", "WEB_BASE_URL", "\"https://dev.tozzo.uk\"")
