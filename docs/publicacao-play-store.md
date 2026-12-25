@@ -4,20 +4,23 @@ O app publicado é o Kotlin (`kotlin/`), pacote `com.torugotozzo.TozzoUk`. O pac
 
 ## Chave
 
-Decisão do [design](superpowers/specs/2026-10-20-app-kotlin-design.md): a mesma chave do app React Native, que está na Expo, para o app novo instalar por cima dele.
+Decisão do usuário (2026-12-25), no lugar da que está no [design](superpowers/specs/2026-10-20-app-kotlin-design.md): **chave nova**, sem reaproveitar a do app React Native.
 
-1. `npx eas-cli credentials` → Android → perfil dos APKs antigos → baixar a keystore. Guarde o arquivo e as senhas em dois lugares, fora do repositório.
-2. Crie `kotlin/keystore.properties` (ignorado pelo Git):
+- **Chave de assinatura:** o Google gera e guarda. No primeiro envio, em **Assinatura de apps**, aceite a opção padrão.
+- **Chave de envio (upload):** a nossa. Fica em `~/chave-play-store/` no computador do usuário, fora do repositório, com uma cópia em outro lugar seguro. Se ela se perder, dá para pedir a troca na Play Console.
 
-   ```properties
-   TOZZO_KEYSTORE_FILE=/caminho/absoluto/tozzo.jks
-   TOZZO_KEYSTORE_PASSWORD=...
-   TOZZO_KEY_ALIAS=...
-   TOZZO_KEY_PASSWORD=...
-   ```
+O build lê `kotlin/keystore.properties` (ignorado pelo Git), que pode ser um link para o arquivo dessa pasta:
 
-   Em um CI, os mesmos nomes valem como variáveis de ambiente. Sem nenhum deles, o build de release sai sem assinatura.
-3. No primeiro envio, em **Assinatura de apps**, escolha usar a própria chave. A chave gerada pelo Google impede a instalação por cima do app antigo.
+```properties
+TOZZO_KEYSTORE_FILE=/caminho/absoluto/tozzo-upload.jks
+TOZZO_KEYSTORE_PASSWORD=...
+TOZZO_KEY_ALIAS=...
+TOZZO_KEY_PASSWORD=...
+```
+
+Em um CI, os mesmos nomes valem como variáveis de ambiente. Sem nenhum deles, o build de release sai sem assinatura.
+
+O app novo **não instala por cima do React Native**, porque a assinatura é outra. Em um aparelho com o app antigo: sincronizar, desinstalar e só então instalar o novo. Antes disso, confira se os dados do estabelecimento existem no servidor que o app novo usa (ver [Servidor](#servidor)).
 
 ## Gerar o arquivo
 
@@ -35,7 +38,7 @@ No projeto do Google Cloud que já atende o login do site, crie um cliente OAuth
 | Build | Pacote | SHA-1 |
 |---|---|---|
 | Play Store | `com.torugotozzo.TozzoUk` | o de Assinatura de apps, na Play Console |
-| Release local | `com.torugotozzo.TozzoUk` | o da chave de envio, se for outra |
+| Release local | `com.torugotozzo.TozzoUk` | o da chave de envio |
 | Debug | `com.torugotozzo.TozzoUk.debug` | o da `debug.keystore` da máquina |
 
 O app pede o token para o client ID **web** (`GOOGLE_WEB_CLIENT_ID`), que a API já aceita. Os IDs Android não entram no código nem na API.
