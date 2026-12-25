@@ -24,6 +24,11 @@
     <string name="login_submit">Sign in</string>
     <string name="login_create_account">Create account</string>
     <string name="login_forgot_password">Forgot password</string>
+    <string name="login_google">Continue with Google</string>
+    <string name="login_google_terms">By continuing with Google, you accept the Terms of Use and the Privacy Policy.</string>
+    <string name="login_terms">Terms of Use</string>
+    <string name="login_privacy">Privacy Policy</string>
+    <string name="login_error_google">Could not sign in with Google. Try again or use your email and password.</string>
     <string name="login_error_required">Enter your email and password.</string>
     <string name="login_error_credentials">Wrong email or password.</string>
     <string name="login_error_email_not_verified">Verify your email before signing in.</string>
@@ -124,7 +129,6 @@
     <string name="notice_device_limit_title">Device limit reached</string>
     <string name="notice_payment_title">Payment pending</string>
     <string name="notice_payment_message">Settle the plan payment on the website to keep using Tozzo on this device.</string>
-    <string name="notice_open_plan">Open plans on the website</string>
     <string name="settings_logout_hint">Signing out keeps this device linked and its data stored. Only the same user can sign in again.</string>
     <string name="nav_more_options">More options</string>
     <string name="catalog_burger">Burger</string>
@@ -507,7 +511,7 @@
     <string name="set_reports_month">Reports this month</string>
     <string name="set_unlimited">Unlimited</string>
     <string name="set_devices_used">Devices in use</string>
-    <string name="set_upgrade">Upgrade plan</string>
+    <string name="set_plan_web">To change your plan, visit the Tozzo website on a browser.</string>
     <string name="set_info_title">Edit Establishment Information</string>
     <string name="set_trade_name">Establishment name</string>
     <string name="set_phone">Phone</string>
@@ -560,7 +564,7 @@
     <string name="printer_connected_as">Connected printer: %1$s</string>
     <string name="printer_paper_width">Paper width</string>
     <string name="printer_sent">Receipt sent to the printer.</string>
-    <string name="printer_limit_reached">Your Free plan allows up to 30 prints per day. Upgrade in Settings to print without limits.</string>
+    <string name="printer_limit_reached">Your Free plan allows up to 30 prints per day. To print without limits, change your plan on the Tozzo website.</string>
     <string name="receipt_sale_info">Sale information</string>
     <string name="receipt_sale_number">Sale number</string>
     <string name="receipt_customer">Customer</string>

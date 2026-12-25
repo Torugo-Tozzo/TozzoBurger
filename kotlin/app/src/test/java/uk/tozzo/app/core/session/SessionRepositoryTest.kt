@@ -98,7 +98,7 @@ class SessionRepositoryTest {
                         authHeaders[key] = request.getHeader("Authorization")
                     }
                     return when (key) {
-                        "POST /v1/auth/login" -> loginResponse()
+                        "POST /v1/auth/login", "POST /v1/auth/google" -> loginResponse()
                         "POST /v1/devices" -> registerResponse()
                         "POST /v1/auth/logout" -> logoutResponse()
                         "GET /v1/me" -> meResponse()
@@ -186,6 +186,29 @@ class SessionRepositoryTest {
             val body = request.body.readUtf8()
             assertTrue(body.contains("\"deviceName\":\"Pixel\""), body)
             assertTrue(body.contains("\"client\":\"android\""), body)
+        }
+
+    @Test
+    fun googleSignInSendsTheTokenAndBindsTheDevice() =
+        runTest {
+            val result = repo.loginWithGoogle("google-id-token")
+
+            val request = server.takeRequest()
+            val body = request.body.readUtf8()
+            assertEquals("/v1/auth/google", request.path)
+            assertTrue(body.contains("\"idToken\":\"google-id-token\""), body)
+            assertTrue(body.contains("\"client\":\"android\""), body)
+            assertTrue(body.contains("\"termsAccepted\":true"), body)
+            assertEquals(USER_A, (result as LoginResult.Success).binding.userId)
+            assertEquals(1, count("POST /v1/devices"))
+        }
+
+    @Test
+    fun refusedGoogleTokenIsExplained() =
+        runTest {
+            loginResponse = { problem(401, "GOOGLE_TOKEN_INVALID") }
+
+            assertEquals(LoginResult.GoogleRefused, repo.loginWithGoogle("bad"))
         }
 
     @Test

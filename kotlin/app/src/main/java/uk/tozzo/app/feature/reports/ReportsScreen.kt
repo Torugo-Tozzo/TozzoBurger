@@ -43,7 +43,6 @@ import uk.tozzo.app.ui.components.TimeButton
 import uk.tozzo.app.ui.components.TozzoButton
 import uk.tozzo.app.ui.components.TozzoCard
 import uk.tozzo.app.ui.components.openUrl
-import uk.tozzo.app.ui.components.openWebPath
 import java.util.Locale
 
 private const val CENTS_PER_UNIT = 100.0
@@ -55,7 +54,7 @@ fun ReportsRoute(viewModel: ReportsViewModel = hiltViewModel()) {
     if (viewModel.blocked) {
         Column(Modifier.fillMaxSize().padding(16.dp), Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.rep_plan_required))
-            TozzoButton(stringResource(R.string.notice_open_web), { context.openWebPath("/plan") })
+            Text(stringResource(R.string.set_plan_web))
         }
         return
     }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import uk.tozzo.app.core.network.AuthApi
+import uk.tozzo.app.core.network.GoogleLoginRequest
 import uk.tozzo.app.core.network.LoginRequest
 import uk.tozzo.app.core.network.LogoutRequest
 import uk.tozzo.app.core.network.Me
@@ -147,6 +148,8 @@ class FakeAuthApi(
     }
 
     override suspend fun login(body: LoginRequest): SessionBody = error("not used")
+
+    override suspend fun google(body: GoogleLoginRequest): SessionBody = error("not used")
 
     override suspend fun refresh(body: RefreshRequest): SessionBody = error("not used")
 

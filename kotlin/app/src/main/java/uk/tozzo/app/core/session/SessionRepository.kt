@@ -6,6 +6,7 @@ import uk.tozzo.app.core.network.ApiProblem
 import uk.tozzo.app.core.network.AuthApi
 import uk.tozzo.app.core.network.DeviceApi
 import uk.tozzo.app.core.network.DeviceInfo
+import uk.tozzo.app.core.network.GoogleLoginRequest
 import uk.tozzo.app.core.network.LoginRequest
 import uk.tozzo.app.core.network.LogoutRequest
 import uk.tozzo.app.core.network.Me
@@ -31,6 +32,9 @@ sealed interface LoginResult {
     data object InvalidCredentials : LoginResult
 
     data object EmailNotVerified : LoginResult
+
+    /** The API refused the Google ID token (or the account it names was deleted). */
+    data object GoogleRefused : LoginResult
 
     /** Another user is bound to this device; [userName] is who, so the screen can say it. */
     data class OtherUserBound(
@@ -66,6 +70,8 @@ interface LoginService {
         email: String,
         password: String,
     ): LoginResult
+
+    suspend fun loginWithGoogle(idToken: String): LoginResult
 }
 
 /** Ends the session and keeps the binding and the local data (a seam for tests). */
@@ -94,14 +100,20 @@ class SessionRepository
     ) : LoginService,
         SignOutService,
         ProfileRefresher {
-        @Suppress("ReturnCount")
         override suspend fun login(
             email: String,
             password: String,
-        ): LoginResult {
+        ): LoginResult = open { authApi.login(LoginRequest(email, password, deviceName = deviceInfo.model)) }
+
+        override suspend fun loginWithGoogle(idToken: String): LoginResult =
+            open { authApi.google(GoogleLoginRequest(idToken, deviceName = deviceInfo.model)) }
+
+        /** Runs [signIn] and binds this device to who signed in, whichever way they did it. */
+        @Suppress("ReturnCount")
+        private suspend fun open(signIn: suspend () -> SessionBody): LoginResult {
             val session =
                 try {
-                    authApi.login(LoginRequest(email, password, deviceName = deviceInfo.model))
+                    signIn()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: IOException) {
@@ -109,7 +121,7 @@ class SessionRepository
                 } catch (e: HttpException) {
                     return failureResult(e)
                 }
-            rejection(session)?.let {
+            rejection(session, deviceBinding.current.value)?.let {
                 logoutNewSession(session)
                 return it
             }
@@ -186,20 +198,6 @@ class SessionRepository
                 LoginResult.Failed(null)
             }
 
-        /** The refusal for [session], or null when this device may sign it in. */
-        private fun rejection(session: SessionBody): LoginResult? {
-            val user = session.user
-            val role = Role.parse(user.role)
-            val bound = deviceBinding.current.value
-            return when {
-                bound != null && bound.userId != user.id -> LoginResult.OtherUserBound(bound.userName)
-                role == null || role == Role.CUSTOMER -> LoginResult.NoAccess
-                user.establishment.status == STATUS_DELETED -> LoginResult.EstablishmentDeleted
-                needsWebSetup(role, user.establishment.toModules()) -> LoginResult.NeedsWebSetup
-                else -> null
-            }
-        }
-
         /** Clears the tokens just saved (best effort) and logs the new session out. */
         private suspend fun discardNewSession(session: SessionBody) {
             try {
@@ -239,25 +237,40 @@ class SessionRepository
                 // best effort
             }
         }
-
-        private fun failureResult(e: Throwable): LoginResult {
-            val problem = e.toApiProblem()
-            val status = problem?.status ?: (e as? HttpException)?.code()
-            return when {
-                status == HTTP_PAYMENT_REQUIRED -> LoginResult.PaymentRequired
-                problem?.code == "INVALID_CREDENTIALS" -> LoginResult.InvalidCredentials
-                problem?.code == "EMAIL_NOT_VERIFIED" -> LoginResult.EmailNotVerified
-                problem?.code == "DEVICE_LIMIT_REACHED" -> LoginResult.DeviceLimitReached(problem.limit)
-                problem == null && e is IOException -> LoginResult.Offline
-                else -> LoginResult.Failed(problem)
-            }
-        }
-
-        private companion object {
-            const val STATUS_DELETED = "DELETED"
-            const val HTTP_PAYMENT_REQUIRED = 402
-        }
     }
+
+private const val STATUS_DELETED = "DELETED"
+private const val HTTP_PAYMENT_REQUIRED = 402
+
+/** The refusal for [session], or null when a device bound to [bound] may sign it in. */
+private fun rejection(
+    session: SessionBody,
+    bound: Binding?,
+): LoginResult? {
+    val user = session.user
+    val role = Role.parse(user.role)
+    return when {
+        bound != null && bound.userId != user.id -> LoginResult.OtherUserBound(bound.userName)
+        role == null || role == Role.CUSTOMER -> LoginResult.NoAccess
+        user.establishment.status == STATUS_DELETED -> LoginResult.EstablishmentDeleted
+        needsWebSetup(role, user.establishment.toModules()) -> LoginResult.NeedsWebSetup
+        else -> null
+    }
+}
+
+private fun failureResult(e: Throwable): LoginResult {
+    val problem = e.toApiProblem()
+    val status = problem?.status ?: (e as? HttpException)?.code()
+    return when {
+        status == HTTP_PAYMENT_REQUIRED -> LoginResult.PaymentRequired
+        problem?.code == "INVALID_CREDENTIALS" -> LoginResult.InvalidCredentials
+        problem?.code == "GOOGLE_TOKEN_INVALID" -> LoginResult.GoogleRefused
+        problem?.code == "EMAIL_NOT_VERIFIED" -> LoginResult.EmailNotVerified
+        problem?.code == "DEVICE_LIMIT_REACHED" -> LoginResult.DeviceLimitReached(problem.limit)
+        problem == null && e is IOException -> LoginResult.Offline
+        else -> LoginResult.Failed(problem)
+    }
+}
 
 private fun uk.tozzo.app.core.network.MeEstablishment.toModules() =
     EstablishmentModules(

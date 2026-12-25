@@ -24,6 +24,11 @@
     <string name="login_submit">Iniciar sesión</string>
     <string name="login_create_account">Crear cuenta</string>
     <string name="login_forgot_password">Olvidé mi contraseña</string>
+    <string name="login_google">Continuar con Google</string>
+    <string name="login_google_terms">Al continuar con Google, aceptas los Términos de Uso y la Política de Privacidad.</string>
+    <string name="login_terms">Términos de Uso</string>
+    <string name="login_privacy">Política de Privacidad</string>
+    <string name="login_error_google">No se pudo entrar con Google. Inténtalo de nuevo o usa tu correo y contraseña.</string>
     <string name="login_error_required">Ingresa tu correo y tu contraseña.</string>
     <string name="login_error_credentials">Correo o contraseña incorrectos.</string>
     <string name="login_error_email_not_verified">Verifica tu correo antes de iniciar sesión.</string>
@@ -126,7 +131,6 @@
     <string name="notice_device_limit_title">Límite de dispositivos alcanzado</string>
     <string name="notice_payment_title">Pago pendiente</string>
     <string name="notice_payment_message">Regulariza el pago del plan en el sitio web para seguir usando Tozzo en este dispositivo.</string>
-    <string name="notice_open_plan">Ver planes en el sitio web</string>
     <string name="settings_logout_hint">Cerrar sesión mantiene este dispositivo vinculado y sus datos guardados. Solo el mismo usuario puede volver a entrar.</string>
     <string name="nav_more_options">Más opciones</string>
     <string name="catalog_burger">Hamburguesa</string>
@@ -509,7 +513,7 @@
     <string name="set_reports_month">Informes este mes</string>
     <string name="set_unlimited">Ilimitado</string>
     <string name="set_devices_used">Dispositivos en uso</string>
-    <string name="set_upgrade">Mejorar plan</string>
+    <string name="set_plan_web">Para cambiar de plan, visita el sitio web de Tozzo en el navegador.</string>
     <string name="set_info_title">Editar información del establecimiento</string>
     <string name="set_trade_name">Nombre del establecimiento</string>
     <string name="set_phone">Teléfono</string>
@@ -562,7 +566,7 @@
     <string name="printer_connected_as">Impresora conectada: %1$s</string>
     <string name="printer_paper_width">Ancho del papel</string>
     <string name="printer_sent">Recibo enviado a la impresora.</string>
-    <string name="printer_limit_reached">Tu plan Free permite hasta 30 impresiones al día. Actualiza el plan en Configuración para imprimir sin límites.</string>
+    <string name="printer_limit_reached">Tu plan Free permite hasta 30 impresiones al día. Para imprimir sin límites, cambia de plan en el sitio web de Tozzo.</string>
     <string name="receipt_sale_info">Información de la venta</string>
     <string name="receipt_sale_number">Número de venta</string>
     <string name="receipt_customer">Cliente</string>

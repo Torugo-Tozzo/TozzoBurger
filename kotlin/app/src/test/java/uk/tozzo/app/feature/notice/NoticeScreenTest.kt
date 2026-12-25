@@ -1,6 +1,8 @@
 package uk.tozzo.app.feature.notice
 
 import android.app.Application
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,6 +25,9 @@ class NoticeScreenTest {
 
     private fun show(notice: Notice) = rule.setContent { TozzoTheme { NoticeScreen(notice) { backs++ } } }
 
+    /** Google Play refuses a link to where the plan is paid. */
+    private fun assertOnlyOkToTap() = rule.onAllNodes(hasClickAction()).assertCountEquals(1)
+
     @Test
     fun webSetupOpensTheSiteAndCanSignOut() {
         show(Notice.NeedsWebSetup)
@@ -41,12 +46,10 @@ class NoticeScreenTest {
     }
 
     @Test
-    fun deviceLimitNamesTheLimitAndOpensThePlanPage() {
+    fun deviceLimitNamesTheLimitWithoutLinkingToThePlans() {
         show(Notice.DeviceLimitReached(3))
         rule.onNodeWithText("limit of 3 devices", substring = true).assertExists()
-        rule.onNodeWithText("Open plans on the website").performClick()
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        assertEquals("https://dev.tozzo.uk/plan", shadowOf(app).nextStartedActivity.data.toString())
+        assertOnlyOkToTap()
         rule.onNodeWithText("OK").performClick()
         assertEquals(1, backs)
     }
@@ -58,11 +61,9 @@ class NoticeScreenTest {
     }
 
     @Test
-    fun paymentRequiredOpensThePlanPage() {
+    fun paymentRequiredExplainsWithoutLinkingToThePlans() {
         show(Notice.PaymentRequired)
-        rule.onNodeWithText("Open plans on the website").performClick()
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        assertEquals("https://dev.tozzo.uk/plan", shadowOf(app).nextStartedActivity.data.toString())
+        assertOnlyOkToTap()
         rule.onNodeWithText("OK").performClick()
         assertEquals(1, backs)
     }

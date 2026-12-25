@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -67,6 +68,16 @@ class LoginScreenTest {
         show()
         rule.onNodeWithText("Create account").performClick()
         assertEquals("https://dev.tozzo.uk/register", startedUrl())
+    }
+
+    @Test
+    fun googleButtonCallsBackAndTheTermsOpenTheSite() {
+        var google = 0
+        rule.setContent { TozzoTheme { LoginScreen(LoginUiState(), {}, {}, {}, onGoogle = { google++ }) } }
+        rule.onNodeWithText("Continue with Google").performClick()
+        assertEquals(1, google)
+        rule.onNodeWithText("Privacy Policy").performScrollTo().performClick()
+        assertEquals("https://dev.tozzo.uk/privacidade", startedUrl())
     }
 
     @Test
