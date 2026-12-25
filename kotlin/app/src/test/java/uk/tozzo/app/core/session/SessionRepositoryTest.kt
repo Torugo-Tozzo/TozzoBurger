@@ -11,6 +11,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -410,6 +411,47 @@ class SessionRepositoryTest {
             assertNull(binding.current.value)
             assertEquals(1, count("POST /v1/auth/logout"))
             assertEquals("Bearer access-a", authHeaders["POST /v1/auth/logout"])
+        }
+
+    @Test
+    fun aDeviceOfAnotherEstablishmentSignsInWithANewIdWhenUnbound() =
+        runTest {
+            val old = identity.id()
+            val accepted = registerResponse
+            registerResponse = {
+                if (count("POST /v1/devices") == 1) problem(403, "DEVICE_FOREIGN") else accepted()
+            }
+
+            assertTrue(repo.login("a@b.c", "x") is LoginResult.Success)
+
+            assertNotEquals(old, identity.id())
+            assertEquals(2, count("POST /v1/devices"))
+            assertEquals("refresh-a", tokenStore.refreshToken())
+        }
+
+    @Test
+    fun aDeviceRefusedTwiceIsNotRetriedForever() =
+        runTest {
+            registerResponse = { problem(403, "DEVICE_FOREIGN") }
+
+            assertTrue(repo.login("a@b.c", "x") is LoginResult.Failed)
+
+            assertEquals(2, count("POST /v1/devices"))
+            assertNull(tokenStore.refreshToken())
+            assertNull(binding.current.value)
+        }
+
+    @Test
+    fun aBoundDeviceKeepsItsIdWhenTheApiRefusesIt() =
+        runTest {
+            repo.login("a@b.c", "x")
+            val id = identity.id()
+            registerResponse = { problem(403, "DEVICE_FOREIGN") }
+
+            assertTrue(repo.login("a@b.c", "x") is LoginResult.Failed)
+
+            assertEquals(id, identity.id())
+            assertEquals(2, count("POST /v1/devices"))
         }
 
     @Test
